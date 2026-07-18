@@ -305,13 +305,13 @@ def chats():
     #url_token = url[0]["url_token"]
 # should show show people name, surname pic maybe
     #people = db.execute("SELECT DISTINCT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = ? ORDER BY messages.timestamp DESC", url_token)
-    per = db.execute("""SELECT name,surname,url_token,id
+    people = db.execute("""SELECT name,surname,url_token,id
                        FROM users 
           JOIN  messages 
           ON messages.recipient_url_token = users.url_token 
            WHERE sender_id = ?
            GROUP BY users.name""", session["user_id"])
-    return render_template("chats.html", per = per)
+    return render_template("chats.html", people = people)
     
 
 # goal to configure profile uix such that we define who gets to see what
