@@ -55,3 +55,26 @@ ORDER BY messages.timestamp DESC;
 
 CREATE INDEX imgr ON imgs (img,mimetype);
 CREATE INDEX msgs ON messages (content,timestamp);
+people = db.execute("SELECT DISTINCT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = ? ORDER BY messages.timestamp DESC", url_token)
+
+
+select where i was the sender i want the recipient 
+
+SELECT * FROM messages WHERE sender_id = 1;
+
+    people = db.execute("SELECT DISTINCT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = ? ORDER BY messages.timestamp DESC", url_token)
+
+SELECT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = "eb9713e880a46f0619caeb2f61e069b0" GROUP BY name ORDER BY messages.timestamp DESC;
+
+SELECT name FROM users JOIN  messages ON messages.recipient_url_token = users.url_token WHERE sender_id = 1 GROUP BY users.name;
+
+db.execute("""SELECT name,surname,url_token,id
+FROM users 
+JOIN  messages 
+ON messages.recipient_url_token = users.url_token 
+WHERE sender_id = 4
+GROUP BY users.name""", session["user_id"])
+
+;
+
+
