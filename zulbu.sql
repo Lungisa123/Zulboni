@@ -62,19 +62,41 @@ select where i was the sender i want the recipient
 
 SELECT * FROM messages WHERE sender_id = 1;
 
-    people = db.execute("SELECT DISTINCT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = ? ORDER BY messages.timestamp DESC", url_token)
 
-SELECT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = "eb9713e880a46f0619caeb2f61e069b0" GROUP BY name ORDER BY messages.timestamp DESC;
-
-SELECT name FROM users JOIN  messages ON messages.recipient_url_token = users.url_token WHERE sender_id = 1 GROUP BY users.name;
-
-db.execute("""SELECT name,surname,url_token,id
+SELECT name,surname,url_token,id
+MAX(messages.timestamp)
 FROM users 
 JOIN  messages 
 ON messages.recipient_url_token = users.url_token 
-WHERE sender_id = 4
-GROUP BY users.name""", session["user_id"])
+WHERE sender_id = 3
+GROUP BY users.id
+UNION
+SELECT DISTINCT name,surname,url_token,id,messages.timestamp 
+FROM users 
+JOIN messages
+ON users.id = messages.sender_id
+WHERE messages.recipient_url_token = "4cfa7dc0aef39ee312aaa5372a342393"
+ORDER BY messages.timestamp DESC;
+db.execute("""
+SELECT 
+    users.id,
+    name,
+    surname,
+    url_token,
+    MAX(timestamp) AS latest_message_timestamp
+FROM messages
+JOIN users 
+    ON (sender_id = ? AND recipient_url_token = url_token)
+    OR (recipient_url_token = ? AND sender_id = users.id)
+GROUP BY 
+    users.id, 
+    name, 
+    surname, 
+    url_token
+ORDER BY latest_message_timestamp DESC""", session["user_id"], url_token)
 
 ;
+
+
 
 

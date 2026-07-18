@@ -299,18 +299,29 @@ def post():
 @app.route("/chats")
 def chats():
 # get recipient url_token
-    #url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
-   # if not url:
-       # return redirect(url_for("login"))
-    #url_token = url[0]["url_token"]
+    url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
+    if not url:
+       return redirect(url_for("login"))
+    url_token = url[0]["url_token"]
 # should show show people name, surname pic maybe
-    #people = db.execute("SELECT DISTINCT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = ? ORDER BY messages.timestamp DESC", url_token)
-    people = db.execute("""SELECT name,surname,url_token,id
-                       FROM users 
-          JOIN  messages 
-          ON messages.recipient_url_token = users.url_token 
-           WHERE sender_id = ?
-           GROUP BY users.name""", session["user_id"])
+    people = db.execute("""
+    SELECT 
+    users.id,
+    name,
+    surname,
+    url_token,
+    MAX(timestamp) AS latest_message_timestamp
+    FROM messages
+    JOIN users 
+    ON (sender_id = ? AND recipient_url_token = url_token)
+    OR (recipient_url_token = ? AND sender_id = users.id)
+    GROUP BY 
+    users.id, 
+    name, 
+    surname, 
+    url_token
+    ORDER BY latest_message_timestamp DESC""", session["user_id"], url_token)
+
     return render_template("chats.html", people = people)
     
 

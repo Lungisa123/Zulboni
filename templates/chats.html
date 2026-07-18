@@ -6,7 +6,8 @@
 <!--Also show people texted-->
 {% block main %}
   <!--Shows a log of people you chatted with-->
-  {% for person in people %}
+{%if people%}
+{% for person in people %}
 <div class="d-flex align-items-center">
   <a href="/profile_red/{{person.id}}">
     <img src="/get_img/{{person.id}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
@@ -16,7 +17,7 @@
   </a>
 </div>
 {%endfor%}
-  
-
-
+{%else%}
+<h4>No Mesaages</h4>
+{%endif%}
 {% endblock %}
