@@ -1,0 +1,153 @@
+
+body {
+  text-align: center;
+  color: white;
+  background-color: #212529;
+  margin: 0;
+}
+
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: navy;
+}
+
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  position: relative;
+}
+
+/* --- Navbar Components --- */
+.search {
+  height: 35px;
+  background-color: black;
+  color: white;
+  border-radius: 4px;
+  width: 200px;
+  padding: 0 10px;
+  border: none;
+}
+
+.img {
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  object-fit: cover;
+  display: block;
+}
+
+.liste, .list {
+  display: block;
+  width: 28px;
+  height: 28px;
+}
+
+#hhh {
+  cursor: pointer;
+}
+
+
+.dropdown {
+  display: none;
+  position: absolute;
+  top: 45px;
+  right: 0;
+  background: navy;
+  border: 1px solid #ccc;
+  min-width: 150px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  border-radius: 5px;
+  z-index: 10;
+}
+
+.dropdown.show {
+  display: block;
+}
+
+.dropdown a {
+  display: block;
+  padding: 13px;
+  text-decoration: none;
+  color: white;
+}
+
+.dropdown a:hover {
+  background: black;
+}
+
+/* --- Status --- */
+.error {
+  color: #800020;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* The following selectors specifically refer to the chat box */
+
+    /* Keeps message rows structured across the full page width */
+    .message-row {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    /* sent messages on the left side */
+    .sent {
+        text-align: left;
+        color: blue;
+    }
+
+    /* recieved messages stay on the right */
+    .received {
+        text-align: right;
+        color: green;
+
+    }
+
+
+    .message-row h2 {
+        display: inline-block;
+        margin: 0;
+        padding: 5px 10px;
+    }
+/* chatbox selectors end here*/
+
+/* to be deleted this was used to test the (post) form and button*/
+
+form {
+    display: flex;
+    flex-direction: column;
+    max-width: 500px;
+    gap: 10px;
+}
+textarea {
+    width: 100%;
+    height: 120px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
+    font-family: sans-serif;
+}
+button {
+    align-self: flex-end;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:hover {
+    background-color: black;
+}
+
+/* deletion ends here*/

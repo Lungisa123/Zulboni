@@ -1,0 +1,12 @@
+{%extends "layout.html"%}
+
+{% block main %}
+<h2>Post a Job</h2>
+<!--tobe edited-->
+<form action = "/post" method = "post">
+   <textarea name = "content_value" autofocus placeholder = "Type here"></textarea>
+   <button type = "submit">Post</button>
+</form>
+
+  <div class = "error">{{messege}}</div>
+{% endblock %}

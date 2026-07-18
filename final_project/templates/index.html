@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<!--Actual content: Posts -->
+{% if posts%}
+{% for post in posts%}
+<!--photo starts here-->
+<div class="card mb-3 shadow-sm" style="max-width: 500px; border-radius: 10px;">
+  <div class="card-body">
+
+    <!-- Header: Pic, Name, Timestamp -->
+    <div class="d-flex align-items-center mb-3">
+      <div class="flex-shrink-0">
+        <a href="/profile_red/{{post.owner}}">
+          <img src="/get_img/{{post.owner}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
+        </a>
+      </div>
+      <div class="ms-3">
+        <h6 class="mb-0 fw-bold">{{post.name}} {{post.surname}}</h6>
+        <small class="text-muted" style="font-size: 12px;">{{post.timestamp}}</small>
+      </div>
+    </div>
+
+    <!-- Body: Actual post content -->
+    <p class="card-text mb-3">{{post.content}}</p>
+
+    <!-- Footer: Button -->
+    <div>
+      <button class="btn btn-primary btn-sm w-100">INTERESTED</button>
+    </div>
+
+  </div>
+</div>
+
+{%endfor%}
+{%else%}
+<h1>NO AVAILABLE JOBS</h1>
+{%endif%}
+
+{% endblock %}

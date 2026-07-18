@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    search
+{% endblock %}
+
+{% block main %}
+{% if dict %}
+<!--The ff buttons aim to subset search results-->
+   <button>All</button> <button>People</button> <button>Jobs</button>
+
+<!--for each item in the db structure their information as ff-->
+
+{% for user in dict %}
+<!--person -->
+<section class = "searchp" class="w-100 px-4 py-5" >
+  <div class="row d-flex justify-content-center">
+    <div class="col col-md-9 col-lg-7 col-xl-6">
+      <div class="card" style="border-radius: 5px;">
+        <div class="card-body p-4">
+          <div class="d-flex">
+
+            <div class="flex-shrink-0">
+            <a href = "/profile_red/{{user.id}}">
+                <img src="/get_img/{{user.id}}"
+                alt="Profile picture" class="img-fluid" style="width: 150px; height:150px; border-radius: 50%;">
+                </a>
+            </div>
+
+
+            <div class="flex-grow-1 ms-3">
+              <h5 class="mb-1">{{user.name  + " " + user.surname}}</h5>
+              <!--to be edited-->
+              <!--SKIllS-->
+              <p class="mb-2 pb-1">Senior Journalist</p>
+              <div class="d-flex justify-content-start rounded-3 p-2 mb-2 bg-body-tertiary">
+                <div>
+                  <p class="small text-muted mb-1">Rating</p>
+                  <p class="mb-0">8.5</p>
+                </div>
+              </div>
+              <div class="d-flex pt-1">
+
+                <form action = "/send/{{user.url_token}}" method = "get" >
+                <button  type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1">Message</button>
+                </form>
+                
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--tobe edited-->
+  <!--jobs-->
+  <!-- user.content -->
+</section>
+{% endfor%}
+
+{%else%}
+ <h1>No results found
+{%endif%}
+ </h1>
+{% endblock %}

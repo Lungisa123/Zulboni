@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block main %}
+
+<!--person you are chatting with-->
+{{reciever[0].name}} {{reciever[0].surname}}
+<!-- Loop through messages when viewing a specific conversation thread -->
+
+{% if chat_history is defined %}
+    {% for cont in chat_history %}
+        <div class="message-row {% if cont.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
+            <h2>{{ cont.content }} {{ cont.timestamp }}</h2>
+        </div>
+    {% endfor %}
+
+<!-- Loop through messages when viewing the general incoming mailbox list -->
+{% elif content is defined and content != "None" %}
+    {% for cont in content %}
+        <div class="message-row received">
+            <h2>{{ cont.content }} {{ cont.timestamp }}</h2>
+        </div>
+    {% endfor %}
+{% else %}
+    <h2>No messages found.</h2>
+{% endif %}
+<form action="/send/{{ rec_id if rec_id is defined else url_token }}" method="post">
+      <input name="message" type="text" required autocomplete="off">
+      <button type="submit">SEND</button>
+</form>
+
+{% endblock %}

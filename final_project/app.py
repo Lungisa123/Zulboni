@@ -1,0 +1,321 @@
+from cs50 import SQL
+from io import BytesIO
+from PIL import Image
+import io
+import magic,secrets
+from datetime import datetime
+from flask import Flask, send_file,send_from_directory,flash, redirect, render_template, request, session,url_for
+from flask_session import Session
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from helpers import login_required
+
+app = Flask(__name__)
+
+app.config["SESSION_PERMANENT"] = False
+app.config["SESSION_TYPE"] = "filesystem"
+Session(app)
+# tobe edited with @app.errorhandler
+# Limit to 7 Megabytes
+app.config['MAX_CONTENT_LENGTH'] =  7 * 1024 * 1024
+
+
+db = SQL("sqlite:///zulbo.db")
+
+@app.after_request
+def after_request(response):
+    """Ensure responses aren't cached"""
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Expires"] = 0
+    response.headers["Pragma"] = "no-cache"
+    return response
+
+@app.route("/")
+@login_required
+def index():
+    # shows owner, timestamp, posts
+    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner = users.id ORDER BY posts.timestamp DESC")
+    return render_template("index.html", posts = posts)
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    """Register user"""
+    if request.method == "POST":
+
+        email = request.form.get("email")
+        password = request.form.get("password")
+        name =  request.form.get("name")
+        surname =  request.form.get("surname")
+        confirmation = request.form.get("confirmation")
+
+        if not name:
+            return render_template("register.html",messege = "Must provide name")
+        if not surname:
+             return render_template("register.html",messege = "Must provide surname")
+        if not email:
+            return render_template("register.html",messege = "Must provide email")
+        if not password:
+            return render_template("register.html",messege = "Must provide password")
+        if not confirmation:
+            return render_template("register.html",messege = "Must 'confirm' password")
+        # check if passwords match
+        if password != confirmation:
+             return render_template("register.html",messege = "Passwords do not match :(")
+        # check duplicate
+        # generate random UUID
+        url_token = secrets.token_hex(16)
+        try:
+            db.execute("INSERT INTO users (name, surname, email, hash,url_token) VALUES (?,?,?,?,?)",
+                       name, surname,email, generate_password_hash(password),url_token)
+            return render_template("login.html")
+        except ValueError:
+            return render_template("register.html",messege = "Email already exists :(")
+
+    else:
+        return render_template("register.html")
+
+# login
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Log user in"""
+
+    # Forget any user_id
+    session.clear()
+
+    # User reached route via POST (as by submitting a form via POST)
+    if request.method == "POST":
+        # Ensure username was submitted
+        if not request.form.get("email"):
+            return render_template("login.html",messege = "Must provide email")
+
+        # Ensure password was submitted
+        elif not request.form.get("password"):
+            return render_template("login.html",messege = "Must provide password")
+
+        # Query database for username
+        rows = db.execute(
+            "SELECT * FROM users WHERE email = ?", request.form.get("email")
+        )
+
+        # Ensure username exists and password is correct
+        if len(rows) != 1 or not check_password_hash(
+            rows[0]["hash"], request.form.get("password")
+        ):
+            return render_template("login.html",messege = "invalid email and/or password")
+
+        # Remember which user has logged in
+        session["user_id"] = rows[0]["id"]
+
+        # Redirect user to home page
+        return redirect("/")
+    else:
+        return render_template("login.html")
+
+# logout
+@app.route("/logout")
+def logout():
+    """Log user out"""
+
+    # Forget any user_id
+    session.clear()
+
+    # Redirect user to login form
+    return redirect("/")
+
+@app.route("/profile")
+def profile():
+    # retrieve user info from the database
+    dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+    dict = dict[0]
+    return render_template("profile.html", dict = dict )
+
+@app.route("/pic", methods = ["GET", "POST"])
+def pic():
+    if request.method == "POST":
+    # check for rows
+        if "img" not in request.files:
+            return "No file part", 400
+        img = request.files["img"]
+        if not img:
+            return "No uploaded files"
+        # ensure file uploades is the correct file
+        image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif", "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
+
+        if img.filename == "":
+            return "No file selected", 400
+
+        blob_img = img.read()
+        # striclty read the file to ensure it the correct type
+        mimetype = magic.from_buffer(blob_img, mime=True)
+        if mimetype not in image_mimetypes:
+            return "file not supported"
+       # resize the image
+        try:
+           img = Image.open(io.BytesIO(blob_img))
+           img.load()
+
+           if img.mode not in ("RGB", "RGBA"):
+              img = img.convert("RGB")
+
+           img_r = img.resize((256,256))
+           img_byte_arr = io.BytesIO()
+
+           img_r.save(img_byte_arr, format = "PNG")
+           blob_img_output = img_byte_arr.getvalue()
+           mimetype = "image/png"
+
+        except Exception as e:
+             return f"Error processing image: {str(e)}", 500
+
+        rows = db.execute("SELECT * FROM imgs WHERE user_id = ?", session["user_id"])
+    # if exist update
+        if rows:
+               db.execute("UPDATE imgs SET img = ?, mimetype = ? WHERE user_id = ?", blob_img_output,mimetype, session["user_id"])
+    # else insert
+        else:
+            db.execute("INSERT INTO imgs (user_id,img,mimetype) VALUES (?,?,?) ", session["user_id"], blob_img_output, mimetype)
+    return redirect("/profile")
+
+
+ # retrieve imgs from the database
+@app.route("/get_img/<id>")
+def img_re(id):
+    rows = db.execute("SELECT img,mimetype FROM imgs WHERE user_id = ?", id)
+
+    if not rows:
+        # show default img
+        return send_from_directory('static', 'img.jpg')
+    blob_data = rows[0]["img"]
+    mimetype = rows[0]["mimetype"]
+    return send_file(
+        BytesIO(blob_data),
+        mimetype=mimetype)
+
+@app.route("/pr2/<id>")
+def pr2(id):
+    person = db.execute("SELECT * FROM users WHERE id = ?", id)
+    if person:
+        return render_template("profile_2.html", person = person)
+
+@app.route("/search", methods = ["GET", "POST"])
+def search():
+    # to do
+    if request.method == "POST":
+        #users
+        search = request.form.get("search")
+        if search:
+            # return people (query)
+            dict_people = db.execute("SELECT * FROM users WHERE name LIKE ? OR surname LIKE ? ", "%" + search + "%","%" + search + "%")
+            # return "posted" jobs query
+            #dict_jobs = db.execute("SELECT * FROM posts WHERE content LIKE ?", "%" + search + "%")
+            return render_template("search.html", dict = dict_people)
+    return "Something went wrong"
+
+
+# UUID (UNIVERSAL UNIQUE ID)
+# 32 random hexedecimal charcters- they are unpredictable hence we use them rather than ID i.e. this is done to increase security
+@app.route("/send/<url_token>", methods=["GET", "POST"])
+def send(url_token):
+
+    receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
+    if not receiver_data:
+        return "user not found"
+    rec_numeric_id = receiver_data[0]["id"]
+    receiver = receiver_data[0]
+
+    if request.method == "POST":
+        message = request.form.get("message")
+        if message:
+            time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            # to be changed
+            db.execute(
+                "INSERT INTO messages (content, timestamp, sender_id, recipient_url_token) VALUES (?,?,?,?)",
+                message, time_stamp, session["user_id"], url_token )
+        return redirect(url_for("send", url_token=url_token))
+
+    #Fetch the complete chronological chat history between these two users
+    user_token_query = db.execute("SELECT url_token FROM users WHERE id = ?", session["user_id"])
+    my_token = user_token_query[0]["url_token"]
+
+    chat_history = db.execute(
+        """SELECT content, timestamp, sender_id
+        FROM messages
+        WHERE (sender_id = ? AND recipient_url_token = ?)
+           OR (sender_id = ? AND recipient_url_token = ?)
+        ORDER BY timestamp ASC """, session["user_id"], url_token, rec_numeric_id,my_token
+    )
+    receiver = db.execute("SELECT name, surname FROM users WHERE url_token = ?", url_token)
+
+    return render_template("messages.html", chat_history=chat_history, rec_id=url_token, reciever = receiver)
+
+@app.route("/receive")
+def receive():
+# get url token
+    url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
+    if not url:
+        return redirect(url_for("login"))
+    url_token = url[0]["url_token"]
+
+    mess = db.execute(
+        """
+        SELECT content, timestamp, sender_id
+        FROM messages
+        WHERE recipient_url_token = ?
+        ORDER BY timestamp DESC
+        """,url_token
+    )
+
+    if mess:
+        return render_template("messages.html", content=mess)
+    else:
+        return render_template("messages.html", content="None")
+
+# post
+# post jobs public.. and show them in the index page where other users can see
+@app.route("/post", methods = ["GET","POST"])
+def post():
+    if request.method == 'POST':
+        # get content from the form
+        content = request.form.get("content_value")
+        # esure content exist and is not empty spaces
+        tmp_strip = content.strip()
+        if tmp_strip == "":
+            return render_template("post.html", messege = "Write something")
+        if len(content) < 9:
+             return render_template("post.html", messege = "Write something tangible")
+        if len(tmp_strip) > 1000:
+            return render_template("post.html", messege = "Could not post too, content exceeded limits")
+
+        else:
+            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            # insert content in the db
+            db.execute("INSERT into posts (content,owner,timestamp) VALUES (?,?,?)", content, session["user_id"],timestamp )
+
+
+    return render_template("post.html")
+
+# chats
+# this shows history of people that were contacted
+@app.route("/chats")
+def chats():
+# get recipient url_token
+    url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
+    if not url:
+        return redirect(url_for("login"))
+    url_token = url[0]["url_token"]
+# should show show people name, surname pic maybe
+    people = db.execute("SELECT DISTINCT name,surname,url_token,id FROM users JOIN messages ON users.id = messages.sender_id WHERE messages.recipient_url_token = ? ORDER BY messages.timestamp DESC", url_token)
+    if people:
+       return render_template("chats.html", people = people)
+    else:
+        return render_template("chats.html", message = "No messages")
+
+# goal to configure profile uix such that we define who gets to see what
+@app.route("/profile_red/<id>")
+def profile_red(id):
+    # if id  session == id then that means its the same person, hence show them profile with control
+    if int(session["user_id"]) == id:
+        return redirect("/profile")
+        #if id != show the person profile but with less control i.e.
+    else:
+        return redirect(url_for("pr2", id = id))

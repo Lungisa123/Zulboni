@@ -1,0 +1,57 @@
+CREATE TABLE users(
+    "id" INTEGER PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "surname" TEXT NOT NULL,
+    "email" TEXT NOT NULL UNIQUE,
+    "hash" TEXT NOT NULL,
+    "url_token" TEXT UNIQUE
+);
+
+CREATE TABLE imgs(
+    "user_id" INTEGER NOT NULL UNIQUE,
+    "img" BLOB NOT NULL,
+    "mimetype" TEXT NOT NULL;
+   FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE messages(
+    "message_id" INTEGER NOT NULL PRIMARY KEY,
+    "sender_id" INTEGER NOT NULL,
+    "recipient_url_token" TEXT NOT NULL,
+    "content" TEXT NOT NULL,
+    "timestamp" TEXT NOT NULL,
+    FOREIGN KEY(sender_id) REFERENCES users(id),
+    FOREIGN KEY(recipient_url_token) REFERENCES users(url_token)
+);
+
+
+CREATE TABLE posts(
+    "post_id" INTEGER NOT NULL PRIMARY KEY,
+    "owner" INTEGER NOT NULL,
+    "content" TEXT NOT NULL,
+    "timestamp" TEXT NOT NULL,
+    FOREIGN KEY(owner) REFERENCES users(id)
+
+);
+
+
+ALTER TABLE posts RENAME COLUMN id TO message_id;
+-- sho
+db.execute("SELECT DISTINCT
+name,surname,url_token,id
+FROM users
+JOIN messages ON (users.id = messages.sender_id OR users.id = messages.recipient_url_token)
+ WHERE (messages.recipient_url_token = ? OR messages.sender_id = ?)
+ AND user.id !=
+ ORDER BY messages.timestamp DESC;" url_token, session["user_id"],session["user_id"] )
+
+
+SELECT DISTINCT name, surname, url_token, id
+FROM users
+JOIN messages ON (users.id = messages.sender_id OR users.id = messages.recipient_url_token)
+WHERE (messages.recipient_url_token = "eb9713e880a46f0619caeb2f61e069b0" OR messages.sender_id = 1)
+  AND users.id != 1
+ORDER BY messages.timestamp DESC;
+
+CREATE INDEX imgr ON imgs (img,mimetype);
+CREATE INDEX msgs ON messages (content,timestamp);
