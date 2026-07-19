@@ -9,7 +9,10 @@
 {% if chat_history is defined %}
     {% for cont in chat_history %}
         <div class="message-row {% if cont.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
-            <h2>{{ cont.content }} {{ cont.timestamp }}</h2>
+            <h2>{{ cont.content }}
+            <br>
+             <small>{{ cont.timestamp }}</small>
+            </h2>
         </div>
     {% endfor %}
 
