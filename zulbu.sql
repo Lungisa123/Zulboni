@@ -8,10 +8,10 @@ CREATE TABLE users(
 );
 
 CREATE TABLE imgs(
-    "user_id" INTEGER NOT NULL UNIQUE,
+    "user_url_token" TEXT NOT NULL UNIQUE,
     "img" BLOB NOT NULL,
-    "mimetype" TEXT NOT NULL;
-   FOREIGN KEY(user_id) REFERENCES users(id)
+    "mimetype" TEXT NOT NULL,
+   FOREIGN KEY(user_url_token) REFERENCES users(url_token)
 );
 
 CREATE TABLE messages(

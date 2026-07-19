@@ -9,8 +9,8 @@
 {%if people%}
 {% for person in people %}
 <div class="d-flex align-items-center">
-  <a href="/profile_red/{{person.id}}">
-    <img src="/get_img/{{person.id}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
+  <a href="/profile_red/{{person.url_token}}">
+    <img src="/get_img/{{person.url_token}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
   </a>
   <a href="/send/{{person.url_token}}">
     <h4>{{person.name}} {{person.surname}}</h4>

@@ -105,6 +105,8 @@ def login():
 
         # Remember which user has logged in
         session["user_id"] = rows[0]["id"]
+        # remember the user url_token
+        session["url_token"] = rows[0]["url_token"]
 
         # Redirect user to home page
         return redirect("/")
@@ -167,20 +169,20 @@ def pic():
         except Exception as e:
              return f"Error processing image: {str(e)}", 500
 
-        rows = db.execute("SELECT * FROM imgs WHERE user_id = ?", session["user_id"])
+        rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
         if rows:
-               db.execute("UPDATE imgs SET img = ?, mimetype = ? WHERE user_id = ?", blob_img_output,mimetype, session["user_id"])
+               db.execute("UPDATE imgs SET img = ?, mimetype = ? WHERE user_url_token = ?", blob_img_output,mimetype, session["url_token"])
     # else insert
         else:
-            db.execute("INSERT INTO imgs (user_id,img,mimetype) VALUES (?,?,?) ", session["user_id"], blob_img_output, mimetype)
+            db.execute("INSERT INTO imgs (user_url_token,img,mimetype) VALUES (?,?,?) ", session["url_token"], blob_img_output, mimetype)
     return redirect("/profile")
 
 
  # retrieve imgs from the database
-@app.route("/get_img/<id>")
-def img_re(id):
-    rows = db.execute("SELECT img,mimetype FROM imgs WHERE user_id = ?", id)
+@app.route("/get_img/<url_token>")
+def img_re(url_token):
+    rows = db.execute("SELECT img,mimetype FROM imgs WHERE user_url_token = ?", url_token)
 
     if not rows:
         # show default img
@@ -191,9 +193,9 @@ def img_re(id):
         BytesIO(blob_data),
         mimetype=mimetype)
 
-@app.route("/pr2/<id>")
-def pr2(id):
-    person = db.execute("SELECT * FROM users WHERE id = ?", id)
+@app.route("/pr2/<url_token>")
+def pr2(url_token):
+    person = db.execute("SELECT * FROM users WHERE url_token = ?", url_token)
     if person:
         return render_template("profile_2.html", person = person)
 
@@ -305,32 +307,30 @@ def chats():
     url_token = url[0]["url_token"]
 # should show show people name, surname pic maybe
     people = db.execute("""
-    SELECT 
-    users.id,
-    name,
-    surname,
-    url_token,
+    SELECT users.id,name,surname,url_token,
     MAX(timestamp) AS latest_message_timestamp
     FROM messages
     JOIN users 
     ON (sender_id = ? AND recipient_url_token = url_token)
     OR (recipient_url_token = ? AND sender_id = users.id)
-    GROUP BY 
-    users.id, 
-    name, 
-    surname, 
-    url_token
+    GROUP BY users.id, name, surname, url_token
     ORDER BY latest_message_timestamp DESC""", session["user_id"], url_token)
 
     return render_template("chats.html", people = people)
     
-
 # goal to configure profile uix such that we define who gets to see what
-@app.route("/profile_red/<id>")
-def profile_red(id):
+@app.route("/profile_red/<url_token>")
+def profile_red(url_token):
     # if id  session == id then that means its the same person, hence show them profile with control
-    if int(session["user_id"]) == id:
+    if session["url_token"] == url_token:
         return redirect("/profile")
         #if id != show the person profile but with less control i.e.
     else:
-        return redirect(url_for("pr2", id = id))
+        return redirect(url_for("pr2", url_token = url_token))
+
+# ensure debug mode is on to get instant updates  kindly 
+#ensure this line is always at bottom any code you write should  be above
+#if __name__ == "__main__":
+    #app.run(debug=True)
+###  enabling debug mode ### if using local env
+#flask --app app.py --debug run
