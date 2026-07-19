@@ -27,10 +27,10 @@ CREATE TABLE messages(
 
 CREATE TABLE posts(
     "post_id" INTEGER NOT NULL PRIMARY KEY,
-    "owner" INTEGER NOT NULL,
+    "owner_url_token" INTEGER NOT NULL,
     "content" TEXT NOT NULL,
     "timestamp" TEXT NOT NULL,
-    FOREIGN KEY(owner) REFERENCES users(id)
+    FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
 );
 

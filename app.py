@@ -34,7 +34,7 @@ def after_request(response):
 @login_required
 def index():
     # shows owner, timestamp, posts
-    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner = users.id ORDER BY posts.timestamp DESC")
+    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token ORDER BY posts.timestamp DESC")
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
@@ -291,7 +291,7 @@ def post():
         else:
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             # insert content in the db
-            db.execute("INSERT into posts (content,owner,timestamp) VALUES (?,?,?)", content, session["user_id"],timestamp )
+            db.execute("INSERT into posts (content,owner_url_token,timestamp) VALUES (?,?,?)", content, session["url_token"],timestamp )
 
 
     return render_template("post.html")
