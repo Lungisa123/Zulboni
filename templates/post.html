@@ -3,111 +3,6 @@
 {% block main %}
 <h2>Post a Job</h2>
 <!--tobe edited-->
-<div>
-    <h1>Post a Job</h1>
-
-    <p>
-        Tell workers what you need. They'll send their interest and you choose who to contact.
-    </p>
-
-    <div>
-        <form action="#" method="post">
-
-            <!-- Job Details -->
-            <div>
-                <label>Job Title</label>
-                <input type="text" placeholder="Need a Gardener">
-            </div>
-
-            <div>
-                <label>Describe the Job</label>
-                <textarea placeholder="Example: I need someone to cut the grass, trim the hedge and clean the yard."></textarea>
-            </div>
-
-            <!-- Budget & Workers -->
-            <div>
-
-                <div>
-                    <label>Budget (R)</label>
-                    <input min="0" type="number" placeholder="500">
-                </div>
-
-                <div>
-                    <label>Workers Needed</label>
-                    <input min="0" type="number" placeholder="1">
-                </div>
-
-            </div>
-
-            <!-- Location -->
-            <div>
-
-                <div>
-                    <label>Location</label>
-                    <input type="text" placeholder="Khayelitsha">
-                </div>
-
-                <div>
-                    <label>Workers Within</label>
-                    <select>
-                        <option>2 km</option>
-                        <option selected>5 km</option>
-                        <option>10 km</option>
-                        <option>Anywhere</option>
-                    </select>
-                </div>
-
-            </div>
-
-            <!-- Time -->
-            <div>
-
-                <div>
-                    <label>When is the job needed?</label>
-                    <select>
-                        <option>Today</option>
-                        <option>Tomorrow</option>
-                        <option>This Week</option>
-                        <option>Select Date</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label>Stop accepting interest after</label>
-                    <input min="0" type="number" placeholder="10 workers">
-                </div>
-
-            </div>
-
-            <!-- Materials -->
-            <div>
-
-                <label>Who provides the materials?</label>
-
-                <div class="options">
-                    <button type="button">I Provide Them</button>
-                    <button type="button">Worker Brings Them</button>
-                </div>
-
-            </div>
-
-            <!-- Photos -->
-            <div>
-
-                <label>Upload Photos (Optional)</label>
-                <input type="file">
-
-            </div>
-
-            <button class="submit">Post Job</button>
-
-        </form>
-    </div>
-</div>
-
-  <div class = "error">{{messege}}</div>
-{% endblock %}
-
 <form action = "/post" method = "post">
    <textarea name = "content_value" autofocus placeholder = "Type here"></textarea>
    <button type = "submit">Post</button>
@@ -115,3 +10,16 @@
 
   <div class = "error">{{messege}}</div>
 {% endblock %}
+
+<!--
+#to be added#
+
+BUDGET
+Number of workers needed
+Location (owner ot the post)
+WORKERS within (e.g. 2km)
+When is the job needed
+Nummber (to stop accepting offers)
+uploading photos (optional)
+
+-->
