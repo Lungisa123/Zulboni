@@ -19,30 +19,3 @@
 </div>
 
 {% endblock %}
-
-<div class="container mt-5">
-    <div class="card p-4 mx-auto" style="max-width:400px;">
-        <form action = "/login" method="post">
-            <input class="form-control mb-3" autofocus = "off" name="email" type="email" placeholder="Email">
-            <input class="form-control mb-3" name = "password" type="password" placeholder="Password">
-            <h6> <a href = "#">Forgot password?</a></h6>
-            <button  type = "submit" class="btn btn-primary w-100">Log In</button>
-        </form>
-        <div class = "error">{{messege}}</div>
-    </div>
-     <h6>Dont have an account yet? <a href="/register">Create a account</a> </h6>
-</div>
-<!--tobe deleted-->
-   <form action="/login" method="post">
-        <div >
-            <input autocomplete="off" autofocus  name ="email" placeholder="Email" type="email">
-        </div>
-        <div>
-            <input  name="password" placeholder="Password" type="password">
-        </div>
-        <!--todo-->
-       <h6> <a href = "#">Forgot password?</a></h6>
-        <button type="submit">Log In</button>
-    </form>
-    <h6>Dont have an account yet? <a href="/register">Create a account</a> </h6>
-    <div class = "error">{{messege}}</div>
