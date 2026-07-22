@@ -8,7 +8,7 @@ from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect,
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from helpers import login_required
+from helpers import login_required,haversine
 
 app = Flask(__name__)
 
@@ -227,6 +227,21 @@ def search():
         if search:
             # return people (query)
             dict_people = db.execute("SELECT * FROM users WHERE name LIKE ? OR surname LIKE ? ", "%" + search + "%","%" + search + "%")
+            # find the person doing the seach first
+            target_dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+            searcher_lat = target_dict[0]["latitude"]
+            searcher_lng = target_dict[0]["longitude"]
+
+            for person in dict_people:
+                # skip the person logged in
+                if person["id"] == session["user_id"]:
+                    continue
+                person_lat = person["latitude"]
+                person_long = person["longitude"]
+                # person distance in km relative to the person serching
+                distance = haversine(searcher_lat, searcher_lng, person_lat, person_long)
+                person["distance"] = round(distance, 1)
+
             # return "posted" jobs query
             #dict_jobs = db.execute("SELECT * FROM posts WHERE content LIKE ?", "%" + search + "%")
             return render_template("search.html", dict = dict_people)
