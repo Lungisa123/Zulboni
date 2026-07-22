@@ -1,36 +1,221 @@
-{% extends "layout.html" %}
+<!DOCTYPE html>
+<html lang="en">
 
-{% block main %}
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat</title>
 
-<!--person you are chatting with-->
-{{reciever[0].name}} {{reciever[0].surname}}
-<!-- Loop through messages when viewing a specific conversation thread -->
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+body{
+    background:#202124;
+    color:white;
+}
+
+/* Header */
+
+.chat-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:15px 25px;
+    background:#303134;
+    border-bottom:1px solid #444;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.avatar{
+    width:45px;
+    height:45px;
+    border-radius:50%;
+    background:#2563eb;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* Chat messages */
+.chat-container{
+    max-width:850px;
+    margin:20px auto 90px;
+    padding:15px;
+
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.message-row{
+    display:flex;
+}
+
+.sent{
+    justify-content:flex-end;
+}
+.received{
+    justify-content:flex-start;
+}
+.bubble{
+    max-width:65%;
+    padding:12px 16px;
+    border-radius:18px;
+    box-shadow:0 3px 8px #0005;
+}
+.sent .bubble{
+    background:#2563eb;
+    border-bottom-right-radius:5px;
+}
+.received .bubble{
+    background:#34373c;
+    border-bottom-left-radius:5px;
+}
+
+.time{
+    font-size:11px;
+    opacity:.6;
+    margin-top:5px;
+    text-align:right;
+}
+
+/* Message box */
+.send-box{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+
+    padding:15px;
+
+    background:#303134;
+
+    display:flex;
+    justify-content:center;
+    gap:10px;
+}
+
+textarea{
+    width:75%;
+    max-width:750px;
+
+    height:45px;
+
+    resize:none;
+
+    padding:12px 15px;
+
+    border:none;
+    outline:none;
+
+    border-radius:20px;
+
+    background:#45474d;
+    color:white;
+
+    font-size:15px;
+}
+button{
+
+    padding:0 25px;
+
+    border:none;
+
+    border-radius:20px;
+
+    background:#2563eb;
+
+    color:white;
+
+    cursor:pointer;
+
+}
+button:hover{
+    background:#1d4ed8;
+}
+
+</style>
+<body>
+
+<div class="chat-header">
+
+    <div class="avatar">
+        {{ reciever[0].name[0] }}
+    </div>
+
+    {{ reciever[0].name }} {{ reciever[0].surname }}
+
+</div>
+
+
+<div class="chat-container">
 
 {% if chat_history is defined %}
+
     {% for cont in chat_history %}
-    <!--sender-->
+
         <div class="message-row {% if cont.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
-            <h2>{{ cont.content }}
-            <br>
-             <small>{{ cont.timestamp }}</small>
-            </h2>
+
+            <div class="bubble">
+
+                {{ cont.content }}
+
+                <div class="time">
+                    {{ cont.timestamp }}
+                </div>
+
+            </div>
+
         </div>
+
     {% endfor %}
 
-<!-- Loop through messages when viewing the general incoming mailbox list -->
+
 {% elif content is defined and content != "None" %}
+
     {% for cont in content %}
-    <!--recievd-->
+
         <div class="message-row received">
-            <h2>{{ cont.content }} {{ cont.timestamp }}</h2>
+
+            <div class="bubble">
+
+                {{ cont.content }}
+
+                <div class="time">
+                    {{ cont.timestamp }}
+                </div>
+
+            </div>
+
         </div>
+
     {% endfor %}
+
+
 {% else %}
+
     <h2>No messages found.</h2>
+
 {% endif %}
-<form action="/send/{{ rec_id if rec_id is defined else url_token }}" method="post">
-      <input name="message" type="text" required autocomplete="off">
-      <button type="submit">SEND</button>
+
+</div>
+
+
+<form action="/send/{{ rec_id if rec_id is defined else url_token }}" class="send-box" method="post">
+
+    <textarea name="message" placeholder="Type a message..."></textarea>
+
+    <button type="submit">
+        Send
+    </button>
+
 </form>
 
-{% endblock %}
+
+</body>
+</html>
