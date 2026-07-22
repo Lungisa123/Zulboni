@@ -229,15 +229,15 @@ def search():
             dict_people = db.execute("SELECT * FROM users WHERE name LIKE ? OR surname LIKE ? ", "%" + search + "%","%" + search + "%")
             # find the person doing the seach first
             target_dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
-            searcher_lat = target_dict[0]["latitude"]
-            searcher_lng = target_dict[0]["longitude"]
+            searcher_lat = float(target_dict[0]["latitude"])
+            searcher_lng = float(target_dict[0]["longitude"])
 
             for person in dict_people:
                 # skip the person logged in
-                if person["id"] == session["user_id"]:
-                    continue
-                person_lat = person["latitude"]
-                person_long = person["longitude"]
+                #if person["id"] == session["user_id"]:
+                    #continue
+                person_lat = float(person["latitude"])
+                person_long = float(person["longitude"])
                 # person distance in km relative to the person serching
                 distance = haversine(searcher_lat, searcher_lng, person_lat, person_long)
                 person["distance"] = round(distance, 1)
