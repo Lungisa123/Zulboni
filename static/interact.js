@@ -11,3 +11,45 @@ document.addEventListener("DOMContentLoaded", function () {
         dropdown.classList.remove("show");
     });
 });
+
+
+// 1. Run this automatically as soon as the registration page loads
+document.addEventListener("DOMContentLoaded", function() {
+    // Only trigger if we are actually on the registration page with our button
+    const submitBtn = document.getElementById("submitBtn");
+    if (submitBtn) {
+        checkRegistrationLocation();
+    }
+});
+
+function checkRegistrationLocation() {
+    if (navigator.geolocation) {
+        // Ask for permission immediately on page load
+        navigator.geolocation.getCurrentPosition(onLocationSuccess, onLocationDenied);
+    } else {
+        alert("Your browser does not support location services.");
+    }
+}
+
+function onLocationSuccess(position) {
+    // User clicked 'Allow'! Send the coordinates to your backend
+    fetch("/location", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+        })
+    });
+
+    // UNDISABLE THE BUTTON IMMEDIATELY
+    const submitBtn = document.getElementById("submitBtn");
+    if (submitBtn) {
+        submitBtn.disabled = false;
+    }
+}
+
+function onLocationDenied(error) {
+    // User clicked 'Deny'. Keep the button disabled and alert them.
+    alert("Location access is required. You cannot register without enabling it.");
+}

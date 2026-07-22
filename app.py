@@ -4,7 +4,7 @@ from PIL import Image
 import io
 import magic,secrets
 from datetime import datetime
-from flask import Flask, send_file,send_from_directory,flash, redirect, render_template, request, session,url_for
+from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect, render_template, request, session,url_for
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -64,13 +64,32 @@ def register():
         # check duplicate
         # generate random UUID
         url_token = secrets.token_hex(16)
+        # get tmp session
+        saved_location = session.get('temp_location')
+        if not saved_location:
+            return "Registration failed: Location access was not verified.", 400
+
+        lat = saved_location['lat']
+        lng = saved_location['lng']
+
         try:
-            db.execute("INSERT INTO users (name, surname, email, hash,url_token) VALUES (?,?,?,?,?)",
-                       name, surname,email, generate_password_hash(password),url_token)
+            lat_float = float(lat)
+            lng_float = float(lng)
+        except ValueError:
+            return "Nice try! Coordinates must be valid decimal numbers.", 400
+
+        if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
+           return "Security block: Invalid geographical boundaries.", 400
+        
+        if lat_float == 0.0 and lng_float == 0.0:
+           return "Security block: Fake location detected.", 400
+        try:
+            db.execute("INSERT INTO users (name, surname, email, hash,url_token, latitude, longitude) VALUES (?,?,?,?,?,?,?)",
+                       name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
+            session.pop('temp_location', None)
             return render_template("login.html")
         except ValueError:
             return render_template("register.html",messege = "Email already exists :(")
-
     else:
         return render_template("register.html")
 
@@ -229,7 +248,7 @@ def send(url_token):
         message = request.form.get("message")
         if message:
             time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            # to be changed
+            # tobe changed
             db.execute(
                 "INSERT INTO messages (content, timestamp, sender_id, recipient_url_token) VALUES (?,?,?,?)",
                 message, time_stamp, session["user_id"], url_token )
@@ -328,8 +347,32 @@ def profile_red(url_token):
     else:
         return redirect(url_for("pr2", url_token = url_token))
 
+#location
+@app.route('/location', methods=['POST'])
+def save_location():
+    data = request.get_json()
+    
+    # Extract coordinates from the incoming JavaScript JSON payload
+    latitude = data.get('latitude')
+    longitude = data.get('longitude')
+    
+    if not latitude or not longitude:
+        return jsonify({"error": "Invalid coordinates provided"}), 400
+        
+    # Store coordinates temporarily in Flask's session object
+    session['temp_location'] = {
+        'lat': latitude,
+        'lng': longitude
+    }
+    
+    # Return HTTP 200 OK so the frontend script undisables the button
+    return jsonify({"message": "Location saved to session"}), 200
+
+    # insert into the database
+
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above
+
 #if __name__ == "__main__":
     #app.run(debug=True)
 ###  enabling debug mode ### if using local env

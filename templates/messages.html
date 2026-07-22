@@ -8,6 +8,7 @@
 
 {% if chat_history is defined %}
     {% for cont in chat_history %}
+    <!--sender-->
         <div class="message-row {% if cont.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
             <h2>{{ cont.content }}
             <br>
@@ -19,6 +20,7 @@
 <!-- Loop through messages when viewing the general incoming mailbox list -->
 {% elif content is defined and content != "None" %}
     {% for cont in content %}
+    <!--recievd-->
         <div class="message-row received">
             <h2>{{ cont.content }} {{ cont.timestamp }}</h2>
         </div>

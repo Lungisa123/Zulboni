@@ -4,8 +4,13 @@ CREATE TABLE users(
     "surname" TEXT NOT NULL,
     "email" TEXT NOT NULL UNIQUE,
     "hash" TEXT NOT NULL,
-    "url_token" TEXT UNIQUE
+    "url_token" TEXT UNIQUE,
+    "latitude"  REAL NOT NULL,
+    "longitude" REAL NOT NULL
 );
+-- verification??
+ --"skills" TEXT NOT NULL
+    --"bio" TEXT
 
 CREATE TABLE imgs(
     "user_url_token" TEXT NOT NULL UNIQUE,
@@ -33,6 +38,14 @@ CREATE TABLE posts(
     FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
 );
+
+-- people selected
+CREATE TABLE people_interested
+(
+    owner_url
+    post_id
+    interested individuals id
+)
 
 
 ALTER TABLE posts RENAME COLUMN id TO message_id;
