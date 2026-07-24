@@ -13,10 +13,11 @@
 
 {% for user in dict %}
 <!--person -->
+<br>
 <section class = "searchp" class="w-100 px-4 py-5" >
   <div class="row d-flex justify-content-center">
     <div class="col col-md-9 col-lg-7 col-xl-6">
-      <div class="card" style="border-radius: 5px;">
+      <div class="card" style="border-radius: 0%;">
         <div class="card-body p-4">
           <div class="d-flex">
 
@@ -35,15 +36,15 @@
               <p class="mb-2 pb-1">Senior Journalist</p>
               <div class="d-flex justify-content-start rounded-3 p-2 mb-2 bg-body-tertiary">
                 <div>
-                  <p class="small text-muted mb-1">Rating</p>
-                  <p class="mb-0">8.5</p>
-                  <h6>{{user.distance}} KM</h6>
+                  <p class="small text-muted mb-1">distance</p>
+                  <p class="mb-0">{{user.distance}} KM</p>
+                 <!-- <h6>{{user.distance}} KM</h6>-->
                 </div>
               </div>
               <div class="d-flex pt-1">
 
                 <form action = "/send/{{user.url_token}}" method = "get" >
-                <button  type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1">Message</button>
+                <button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1">Message</button>
                 </form>
                 
               </div>

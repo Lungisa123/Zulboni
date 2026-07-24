@@ -57,17 +57,17 @@ def register():
         if not password:
             return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
         if not confirmation:
-            return render_template("register.html",messege = "Must 'confirm' password")
+            return render_template("register.html",messege = "Must 'confirm' password", name = name, surname = surname, email = email)
         # check if passwords match
         if password != confirmation:
-             return render_template("register.html",messege = "Passwords do not match :(")
+             return render_template("register.html",messege = "Passwords do not match :(", name = name, surname = surname, email = email)
         # check duplicate
         # generate random UUID
         url_token = secrets.token_hex(16)
         # get tmp session
         saved_location = session.get('temp_location')
         if not saved_location:
-            return "Registration failed: Location access was not verified.", 400
+            return render_template("register.html",messege = "Registration failed: Location access was not verified." , name = name, surname = surname, email = email)
 
         lat = saved_location['lat']
         lng = saved_location['lng']
@@ -384,12 +384,32 @@ def save_location():
     # Return HTTP 200 OK so the frontend script undisables the button
     return jsonify({"message": "Location saved to session"}), 200
 
-@app.route("/edit_profile")
+@app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
     # retrieve user info from the database
-    dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
-    dict = dict[0]
-    return render_template("edit_profile.html", dict = dict)
+    if request.methods == "POST":
+                email = request.form.get("email")
+        password = request.form.get("password")
+        name =  request.form.get("name")
+        # check if all essential fields exist
+        if not name:
+            return render_template("register.html",messege = "Must provide name")
+        if not surname:
+             return render_template("register.html",messege = "Must provide surname", name = name)
+        if not email:
+            return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
+            # update user in the db
+        try:
+            db.execute("UPDATE  users name = ?, surname = ?, email = ? WHERE id = ?",
+                       name, surname,email, session["iuser_id"])
+            # redirect user to main profile
+            return render_template("profile.html")
+        except ValueError:
+            return render_template("register.html",messege = "Email already exists :(")
+    else:    
+        dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+        dict = dict[0]
+        return render_template("edit_profile.html", dict = dict)
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above

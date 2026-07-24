@@ -5,7 +5,8 @@
 {% if posts%}
 {% for post in posts%}
 <!--photo starts here-->
-<div class="card mb-3 shadow-sm" style="max-width: 500px; border-radius: 10px;">
+<br>
+<div class="card mb-3 shadow-sm" style="max-width: 450px; border-radius: 0%;">
   <div class="card-body">
 
     <!-- Header: Pic, Name, Timestamp -->
@@ -20,13 +21,14 @@
         <small class="text-muted" style="font-size: 12px;">{{post.timestamp}}</small>
       </div>
     </div>
+    <hr style="background-color: navy;">
 
     <!-- Body: Actual post content -->
     <p class="card-text mb-3">{{post.content}}</p>
 
     <!-- Footer: Button -->
     <div>
-      <button class="btn btn-primary btn-sm w-100">INTERESTED</button>
+      <button style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
     </div>
 
   </div>
