@@ -5,11 +5,6 @@
 {% endblock %}
 
 {% block main %}
-  <form action = "/pic" method = "post" enctype="multipart/form-data" >
-    <input type = "file" name = "img" accept="image/jpeg, image/jpg, image/png, image/webp">
-    <button type = "submit">Upload</button>
-  </form>
-
 
   <section class="body" style="background-color: #eee;" >
   <div  class="container py-5">
@@ -18,17 +13,44 @@
       <div  class="col-lg-4">
         <div  class="card mb-4">
           <div  class="card-body text-center">
-            <img src= "/get_img/{{session['url_token']}}"
-                 alt="avatar"
-                 style="width: 150px; height: 150px; border-radius:50%;">
+         <!-- ChatGpt was used to make the profile picture viewable (only the viewable part)-->
+<img src="/get_img/{{ session['url_token'] }}"
+     alt="avatar"
+     style="width:150px;height:150px;border-radius:50%;cursor:pointer;"
+     data-bs-toggle="modal"
+     data-bs-target="#profileModal">
+
+<!-- Fullscreen Modal -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-dark">
+
+            <div class="modal-header border-0">
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body d-flex justify-content-center align-items-center">
+                <img src="/get_img/{{session['url_token']}}"
+                     class="img-fluid"
+                     style="max-height:90vh;">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Your existing form -->
+
 
             <h5 class="my-3">{{ dict.name + " " + dict.surname }}</h5>
             <p class="text-muted mb-1">Full Stack Developer</p>
             <p class="text-muted mb-4">Bay Area, San Francisco, CA</p>
 
             <div class="d-flex justify-content-center mb-2">
-              <form action="/edit_profile">
-              <button type="submit" class="btn btn-primary">edit</button>
+              <form action="/edit_profile" method="get">
+              <button style="background-color: navy;" type="submit" class="btn btn-primary">edit</button>
               </form>
             </div>
           </div>
@@ -85,7 +107,7 @@
 
             <div class="row">
               <div class="col-sm-3">
-                <p class="mb-0">Address</p>
+                <p class="mb-0">Skills</p>
               </div>
               <div class="col-sm-9">
                 <p class="text-muted mb-0">Bay Area, San Francisco, CA</p>
@@ -99,5 +121,4 @@
     </div>
   </div>
 </section>
-<h5>#tobe edited</h5>
 {% endblock %}

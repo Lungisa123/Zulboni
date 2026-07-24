@@ -387,25 +387,26 @@ def save_location():
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
     # retrieve user info from the database
-    if request.methods == "POST":
-                email = request.form.get("email")
-        password = request.form.get("password")
+    if request.method == "POST":
         name =  request.form.get("name")
+        surname = request.form.get("surname")
+        email = request.form.get("email")
+        
         # check if all essential fields exist
         if not name:
-            return render_template("register.html",messege = "Must provide name")
+            return render_template("edit_profile.html",messege = "Must provide name")
         if not surname:
-             return render_template("register.html",messege = "Must provide surname", name = name)
+             return render_template("edit_profile.html",messege = "Must provide surname", name = name)
         if not email:
-            return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
+            return render_template("edit_profile.html",messege = "Must provide email",name = name, surname = surname)
             # update user in the db
         try:
-            db.execute("UPDATE  users name = ?, surname = ?, email = ? WHERE id = ?",
-                       name, surname,email, session["iuser_id"])
+            db.execute("UPDATE  users  SET name = ?, surname = ?, email = ? WHERE id = ?",
+                       name, surname,email, session["user_id"])
             # redirect user to main profile
-            return render_template("profile.html")
+            return redirect("/profile")
         except ValueError:
-            return render_template("register.html",messege = "Email already exists :(")
+            return render_template("edit_profile.html",messege = "Email already exists :(",name = name, surname = surname)
     else:    
         dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
         dict = dict[0]
