@@ -13,12 +13,12 @@
       <div class="col-lg-4">
         <div class="card mb-4">
           <div class="card-body text-center">
-            <img src="/get_img/{{person[0].url_token}}"
+            <img src="/get_img/{{session['url_token']}}"
                  alt="profile pic"
                  class="rounded-circle img-fluid"
                  style="width: 150px; height:150px; border-radius:50%">
 
-            <h5 class="my-3">{{person[0].name}}  {{person[0].surname}}</h5>
+            <h5 class="my-3">{{dict.name}}  {{dict.surname}}</h5>
             <p class="text-muted mb-1">Full Stack Developer</p>
             <p class="text-muted mb-4">Bay Area, San Francisco, CA</p>
 
@@ -36,7 +36,7 @@
                 <p class="mb-0">Full Name</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0">{{person[0].name}}  {{person[0].surname}}</p>
+                <p class="text-muted mb-0"><input placeholder="Full name" type="text" value = "{{dict.name}}  {{dict.surname}}"></p>
               </div>
             </div>
 
@@ -47,7 +47,7 @@
                 <p class="mb-0">Email</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" value="{{person[0].email}}"> </p>
+                <p class="text-muted mb-0"> <input type="text" value="{{dict.email}}"> </p>
               </div>
             </div>
 
