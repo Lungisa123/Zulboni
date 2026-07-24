@@ -21,7 +21,7 @@
             <h5 class="my-3">Change Profile Picture</h5>
               <form action = "/pic" method = "post" enctype="multipart/form-data" >
              <input type = "file" name = "img" accept="image/jpeg, image/jpg, image/png, image/webp">
-            <button type = "submit">Upload</button>  
+            <button  style="background-color: navy;" class="btn btn-primary w-100" type = "submit">Upload</button>  
          </form>
           </div>
         </div>
@@ -99,11 +99,11 @@
           </div>
         </div>
       </div>
+       <button class="btn btn-primary w-100" style="background-color: navy;" type="submit">Save</button>
 
     </div>
   </div>
   {{messege}}
-  <button type="submit">Save</button>
 </section>
 </form>
 {%else%}

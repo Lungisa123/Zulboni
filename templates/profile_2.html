@@ -13,18 +13,37 @@
       <div class="col-lg-4">
         <div class="card mb-4">
           <div class="card-body text-center">
-            <img src="/get_img/{{person[0].url_token}}"
-                 alt="profile pic"
-                 class="rounded-circle img-fluid"
-                 style="width: 150px; height:150px; border-radius:50%">
+         <!-- ChatGpt was used to make the profile picture viewable in Full screen (only the viewable part)-->
+<img src="/get_img/{{ person[0].url_token }}"
+     alt="avatar"
+     style="width:150px;height:150px;border-radius:50%;cursor:pointer;"
+     data-bs-toggle="modal"
+     data-bs-target="#profileModal">
+
+<!-- Fullscreen Modal -->
+<div class="modal fade" id="profileModal" tabindex="-1">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-dark">
+
+            <div class="modal-header border-0">
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body d-flex justify-content-center align-items-center">
+                <img src="/get_img/{{person[0].url_token}}"
+                     class="img-fluid"
+                     style="max-height:90vh;">
+            </div>
+
 
             <h5 class="my-3">{{person[0].name}}  {{person[0].surname}}</h5>
             <p class="text-muted mb-1">Full Stack Developer</p>
             <p class="text-muted mb-4">Bay Area, San Francisco, CA</p>
 
             <div class="d-flex justify-content-center mb-2">
-              <button type="button" class="btn btn-primary">Follow</button>
-              <button type="button" class="btn btn-outline-primary ms-1">Message</button>
+              <button style="background-color: navy; color:white;" type="button" class="btn btn-outline-primary ms-1">Message</button>
             </div>
           </div>
         </div>
