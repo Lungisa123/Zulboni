@@ -51,11 +51,11 @@ def register():
         if not name:
             return render_template("register.html",messege = "Must provide name")
         if not surname:
-             return render_template("register.html",messege = "Must provide surname")
+             return render_template("register.html",messege = "Must provide surname", name = name)
         if not email:
-            return render_template("register.html",messege = "Must provide email")
+            return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
         if not password:
-            return render_template("register.html",messege = "Must provide password")
+            return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
         if not confirmation:
             return render_template("register.html",messege = "Must 'confirm' password")
         # check if passwords match
@@ -103,13 +103,14 @@ def login():
 
     # User reached route via POST (as by submitting a form via POST)
     if request.method == "POST":
-        # Ensure username was submitted
-        if not request.form.get("email"):
+        # Ensure email was submitted
+        email = request.form.get("email")
+        if not email:
             return render_template("login.html",messege = "Must provide email")
 
         # Ensure password was submitted
         elif not request.form.get("password"):
-            return render_template("login.html",messege = "Must provide password")
+            return render_template("login.html",messege = "Must provide password", email = email)
 
         # Query database for username
         rows = db.execute(
@@ -120,7 +121,7 @@ def login():
         if len(rows) != 1 or not check_password_hash(
             rows[0]["hash"], request.form.get("password")
         ):
-            return render_template("login.html",messege = "invalid email and/or password")
+            return render_template("login.html",messege = "invalid email and/or password", email = email)
 
         # Remember which user has logged in
         session["user_id"] = rows[0]["id"]
@@ -383,7 +384,12 @@ def save_location():
     # Return HTTP 200 OK so the frontend script undisables the button
     return jsonify({"message": "Location saved to session"}), 200
 
-    # insert into the database
+@app.route("/edit_profile")
+def edit_profile():
+    # retrieve user info from the database
+    dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+    dict = dict[0]
+    return render_template("edit_profile.html", dict = dict)
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above

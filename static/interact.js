@@ -51,5 +51,5 @@ function onLocationSuccess(position) {
 
 function onLocationDenied(error) {
     // User clicked 'Deny'. Keep the button disabled and alert them.
-    alert("Location access is required. You cannot register without enabling it.");
+    alert("Location access is required. You cannot register without enabling it. NB your location is private and not shared with anyone");
 }
