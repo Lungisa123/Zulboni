@@ -413,8 +413,17 @@ def edit_profile():
         dict = dict[0]
         return render_template("edit_profile.html", dict = dict)
 # apply route when user clicks "interested"
-@app.route("/apply")
+@app.route("/apply", methods = ["POST"])
 def apply():
+    #get id and post url_token
+    post_url_token = request.form.get("post_url_token")
+
+# insert into database
+    if post_url_token:
+        db.execute("INSERT INTO applications (post_url_token, applicant_id) VALUES (?,?)",post_url_token, session["user_id"])
+    else:
+        return "something went wrong" 
+
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above

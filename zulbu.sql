@@ -41,12 +41,13 @@ CREATE TABLE posts(
 );
 
 -- people selected
-CREATE TABLE people_interested
+CREATE TABLE applications
 (
-    owner_url
-    post_id
-    interested individuals id
-)
+    "post_url_token" TEXT NOT NULL,
+    "applicant_id" INTEGER NOT NULL,
+    FOREIGN KEY (applicant_id) REFERENCES users(id)
+    FOREIGN KEY(post_url_token) REFERENCES posts(url_token)
+);
 
 
 ALTER TABLE posts RENAME COLUMN id TO message_id;
