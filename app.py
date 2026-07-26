@@ -221,7 +221,6 @@ def pr2(url_token):
 
 @app.route("/search", methods = ["GET", "POST"])
 def search():
-    # to do
     if request.method == "POST":
         #users
         search = request.form.get("search")
@@ -245,8 +244,8 @@ def search():
 
             # return "posted" jobs query
             #dict_jobs = db.execute("SELECT * FROM posts WHERE content LIKE ?", "%" + search + "%")
-            return render_template("search.html", dict = dict_people)
-    return "Something went wrong"
+            return render_template("search.html", people = dict_people)
+    return render_template("/search.html", message  = "Search Something")
 
 
 # UUID (UNIVERSAL UNIQUE ID)
@@ -330,6 +329,7 @@ def post():
 
 
     return render_template("post.html")
+
 
 # chats
 # this shows history of people that were contacted

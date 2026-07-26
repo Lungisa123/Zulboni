@@ -31,16 +31,12 @@ body {
   background-color: black;
   color: white;
   border-radius: 4px;
-  width: 200px;
+  width: 450px;
   padding: 0 10px;
   border: none;
   text-align: center;
 }
-@media (max-width: 480px) {
-    .brand {
-        display: none;
-    }
-}
+
 .img {
   border-radius: 50%;
   width: 35px;
@@ -129,4 +125,12 @@ body {
 
 a{
   color: white;
+}
+
+/*search*/
+.search-navbar {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    background: navy;
 }
