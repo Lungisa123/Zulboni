@@ -411,6 +411,9 @@ def edit_profile():
         dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
         dict = dict[0]
         return render_template("edit_profile.html", dict = dict)
+# apply route when user clicks "interested"
+@app.route("/apply")
+def apply():
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above
