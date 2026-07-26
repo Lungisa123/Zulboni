@@ -35,7 +35,6 @@ CREATE TABLE posts(
     "owner_url_token" INTEGER NOT NULL,
     "content" TEXT NOT NULL,
     "timestamp" TEXT NOT NULL,
-    "post_url_token" TEXT NOT NULL,
     FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
 );
@@ -43,10 +42,11 @@ CREATE TABLE posts(
 -- people selected
 CREATE TABLE applications
 (
-    "post_url_token" TEXT NOT NULL,
+
+    "post_id_key" INTEGER NOT NULL,
     "applicant_id" INTEGER NOT NULL,
+    FOREIGN KEY (post_id_key) REFERENCES posts(post_id),
     FOREIGN KEY (applicant_id) REFERENCES users(id)
-    FOREIGN KEY(post_url_token) REFERENCES posts(url_token)
 );
 
 

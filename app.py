@@ -326,7 +326,8 @@ def post():
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             post_url_token = secrets.token_hex(16)
             # insert content in the db
-            db.execute("INSERT into posts (content,owner_url_token,timestamp,post_url_token) VALUES (?,?,?,?)", content, session["url_token"],timestamp, post_url_token )
+            db.execute("INSERT INTO posts (content,owner_url_token,timestamp) VALUES (?,?,?)", content, session["url_token"], timestamp)
+            return redirect("/")
 
 
     return render_template("post.html")
@@ -415,15 +416,14 @@ def edit_profile():
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
 def apply():
-    #get id and post url_token
-    post_url_token = request.form.get("post_url_token")
+    #get post id
+    post_id = request.form.get("post_id")
 
-# insert into database
-    if post_url_token:
-        db.execute("INSERT INTO applications (post_url_token, applicant_id) VALUES (?,?)",post_url_token, session["user_id"])
+    if post_id:
+        db.execute("INSERT INTO applications (post_id_key, applicant_id) VALUES (?, ?)", post_id, session["user_id"])
+        return redirect("/")
     else:
-        return "something went wrong" 
-
+        return "Something went wrong"
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above
