@@ -211,7 +211,7 @@ def img_re(url_token):
     mimetype = rows[0]["mimetype"]
     return send_file(
         BytesIO(blob_data),
-        mimetype=mimetype)
+        mimetype = mimetype)
 
 @app.route("/pr2/<url_token>")
 def pr2(url_token):
@@ -324,8 +324,9 @@ def post():
 
         else:
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            post_url_token = secrets.token_hex(16)
             # insert content in the db
-            db.execute("INSERT into posts (content,owner_url_token,timestamp) VALUES (?,?,?)", content, session["url_token"],timestamp )
+            db.execute("INSERT into posts (content,owner_url_token,timestamp,post_url_token) VALUES (?,?,?,?)", content, session["url_token"],timestamp, post_url_token )
 
 
     return render_template("post.html")

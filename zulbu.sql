@@ -35,6 +35,7 @@ CREATE TABLE posts(
     "owner_url_token" INTEGER NOT NULL,
     "content" TEXT NOT NULL,
     "timestamp" TEXT NOT NULL,
+    "post_url_token" TEXT NOT NULL,
     FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
 );
