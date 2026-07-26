@@ -418,12 +418,15 @@ def edit_profile():
 def apply():
     #get post id
     post_id = request.form.get("post_id")
-
-    if post_id:
-        db.execute("INSERT INTO applications (post_id_key, applicant_id) VALUES (?, ?)", post_id, session["user_id"])
+    user_id = session["user_id"]
+    rows = db.execute("SELECT * FROM applications WHERE post_id_key = ? AND applicant_id = ?", post_id, user_id)
+    if not rows:
+        db.execute("INSERT INTO applications (post_id_key, applicant_id) VALUES (?, ?)", post_id, user_id)
         return redirect("/")
     else:
-        return "Something went wrong"
+        db.execute("DELETE FROM applications WHERE post_id_key = ? AND applicant_id = ?", post_id, user_id)
+        return redirect("/")
+   
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above

@@ -53,3 +53,22 @@ function onLocationDenied(error) {
     // User clicked 'Deny'. Keep the button disabled and alert them.
     alert("Location access is required. You cannot register without enabling it. NB your location is private and not shared with anyone");
 }
+
+// interest button
+
+function change(){
+    let button = document.querySelector("#interest").innerText;
+
+    if (button == "INTERESTED")
+    {
+        document.querySelector("#interest").innerText = "UINTERESTED"
+    }
+    else
+    {
+        document.querySelector("#interest").innerText = "INTERESTED"
+    }
+}
+
+// clicking unintersted
+// check if strings equal
+// notify uninterested ---and remove user from the list
