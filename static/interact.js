@@ -56,19 +56,6 @@ function onLocationDenied(error) {
 
 // interest button
 
-function change(){
-    let button = document.querySelector("#interest").innerText;
-
-    if (button == "INTERESTED")
-    {
-        document.querySelector("#interest").innerText = "UINTERESTED"
-    }
-    else
-    {
-        document.querySelector("#interest").innerText = "INTERESTED"
-    }
-}
-
 // clicking unintersted
 // check if strings equal
 // notify uninterested ---and remove user from the list
