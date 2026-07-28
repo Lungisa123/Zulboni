@@ -2,7 +2,7 @@ from cs50 import SQL
 from io import BytesIO
 from PIL import Image
 import io
-import magic,secrets,random
+import magic,secrets,random,re
 from datetime import datetime
 from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect, render_template, request, session,url_for
 from flask_session import Session
@@ -60,7 +60,15 @@ def register():
              return render_template("register.html",messege = "Must provide surname", name = name)
         if not email:
             return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
-            # use regex to check if it is an actual email
+        # check lenght 
+        if len(email) > 254:
+            return render_template("register.html",messege = "Email exceeded maximum length",name = name, surname = surname)
+
+        # use regex to check if it is an actual email
+        email_regex = ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$
+        if not re.fullmatch(email_regx, email):
+            return render_template("register.html",messege = "Must provide valid email",name = name, surname = surname)
+    
         if not password:
             return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
         if not confirmation:
@@ -231,6 +239,7 @@ def search():
     if request.method == "POST":
         #users
         search = request.form.get("search")
+        #type = request.form.get("type")
         if search:
             # return everything query
             #people query
@@ -275,8 +284,11 @@ def search():
             if type == 'people':
                 return render_template("search.html", people = dict_people)  
 
-            if type == 'jobs':
+            elif type == 'jobs':
                 return render_template("search.html", people = dict_jobs)
+            else:
+                return render_template("search.html", people = all_items)
+
     return render_template("/search.html", message  = "Search Something")
 
 
