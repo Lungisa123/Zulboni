@@ -24,12 +24,15 @@
 
 {% if people %}
 <!--The ff buttons aim to subset search results-->
-<div>
-<button>All</button> <button>People</button> <button>Jobs</button>
+<div >
+<button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> All </button>
+<button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> People </button>
+<button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> Jobs </button>
 </div>
 
 {% for user in people %}
 <!--person -->
+{%if 'latidute' in user %}
 <div class="container" style="padding-top: 15px;">
 <section class = "searchp" class="w-100 px-4 py-5" >
   <div class="row d-flex justify-content-center">
@@ -76,7 +79,7 @@
 </div>
 
 <!--post goes here-->
-{% if user.owner_url_token%}
+{% else %}
 <!--photo starts here-->
 <div class="container" style="padding-top: 15px;">
 <div class="card mb-1 shadow-sm mx-auto" style="max-width: 450px; border-radius: 0%; ">

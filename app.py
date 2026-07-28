@@ -2,7 +2,7 @@ from cs50 import SQL
 from io import BytesIO
 from PIL import Image
 import io
-import magic,secrets
+import magic,secrets,random
 from datetime import datetime
 from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect, render_template, request, session,url_for
 from flask_session import Session
@@ -233,16 +233,12 @@ def search():
         search = request.form.get("search")
         if search:
             # return everything query
+            #people query
             dict_people = db.execute("""SELECT * 
             FROM users 
-            LEFT JOIN posts ON
-            users.url_token = posts.owner_url_token
-            LEFT JOIN applications
-            ON applications.post_id_key = posts.post_id
-            AND applications.applicant_id = ?
-            WHERE users.name LIKE ? 
-            OR users.surname LIKE ? 
-            OR posts.content LIKE ? """,session["user_id"] ,"%" + search + "%","%" + search + "%","%" + search + "%" )
+            WHERE name LIKE ? 
+            OR surname LIKE ? 
+            ""","%" + search + "%","%" + search + "%" )
             # find the person doing the seach first
             target_dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
             searcher_lat = float(target_dict[0]["latitude"])
@@ -259,8 +255,21 @@ def search():
                 person["distance"] = round(distance, 1)
 
             # return "posted" jobs query
-            #dict_jobs = db.execute("SELECT * FROM posts WHERE content LIKE ?", "%" + search + "%")
-            return render_template("search.html", people = dict_people)
+            dict_jobs = db.execute("""SELECT * FROM posts 
+            JOIN users
+            ON posts.owner_url_token = users.url_token 
+            LEFT JOIN applications
+            ON applications.post_id_key = posts.post_id
+            AND applications.applicant_id = ?  
+            WHERE posts.content LIKE    ?
+            ORDER BY posts.timestamp DESC""", session["user_id"], "%" + search + "%")
+
+            # combine results
+            all_items = dict_jobs +  dict_people
+
+            # shuffle 
+            random.shuffle(all_items)
+            return render_template("search.html", people = all_items)
     return render_template("/search.html", message  = "Search Something")
 
 
