@@ -270,6 +270,13 @@ def search():
             # shuffle 
             random.shuffle(all_items)
             return render_template("search.html", people = all_items)
+            
+            # filtering search
+            if type == 'people':
+                return render_template("search.html", people = dict_people)  
+
+            if type == 'jobs':
+                return render_template("search.html", people = dict_jobs)
     return render_template("/search.html", message  = "Search Something")
 
 

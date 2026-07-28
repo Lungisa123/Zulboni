@@ -25,9 +25,11 @@
 {% if people %}
 <!--The ff buttons aim to subset search results-->
 <div >
-<button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> All </button>
-<button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> People </button>
-<button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> Jobs </button>
+<form> 
+<button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> All </button>
+<button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> People </button>
+<button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> Jobs </button>
+</form>
 </div>
 
 {% for user in people %}
