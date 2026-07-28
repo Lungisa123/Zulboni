@@ -431,6 +431,9 @@ def apply():
    
 @app.route("/my_post", methods = ["POST"])
 def my_posts()
+     # select post posted by user
+     # also all people who applied to thos posts
+     # users, posts
     return render_template("my_posts.html")
 
 # ensure debug mode is on to get instant updates  kindly 
