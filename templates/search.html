@@ -102,12 +102,12 @@
 
     <!-- Footer: Button -->
     <div>
-      <form  onsubmit = "change()" action="/apply" method="post">
+      <form  action="/apply" method="post">
         <input   name = "post_id" type="text" hidden value="{{user.post_id}}">
         {% if user.applicant_id == session["user_id"] %}
-        <button  id = "interest" type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
+        <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
       {% else %}
-      <button  id = "interest" type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
+      <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
       {% endif %}
       </form>
     </div>

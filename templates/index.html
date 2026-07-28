@@ -31,9 +31,9 @@
       <form  onsubmit = "change()" action="/apply" method="post">
         <input   name = "post_id" type="text" hidden value="{{post.post_id}}">
         {% if post.applicant_id == session["user_id"] %}
-        <button  id = "interest" type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
+        <button  type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
       {% else %}
-      <button  id = "interest" type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
+      <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
       {% endif %}
       </form>
     </div>
