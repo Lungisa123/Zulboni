@@ -4,6 +4,8 @@ from PIL import Image
 import io
 import magic,secrets,random,re
 from datetime import datetime
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect, render_template, request, session,url_for
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -17,6 +19,10 @@ app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 # tobe edited with @app.errorhandler
 # Limit to 7 Megabytes
+# stop bot submissions
+limiter = Limiter(key_func = get_remote_address, app=app)
+
+
 app.config['MAX_CONTENT_LENGTH'] =  7 * 1024 * 1024
 
 
@@ -44,6 +50,7 @@ def index():
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
+@limiter.limit("5 per hour")
 def register():
     """Register user"""
     if request.method == "POST":
@@ -65,12 +72,16 @@ def register():
             return render_template("register.html",messege = "Email exceeded maximum length",name = name, surname = surname)
 
         # use regex to check if it is an actual email
-        email_regex = ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$
-        if not re.fullmatch(email_regx, email):
+        email_regex = r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
+        if not re.fullmatch(email_regex, email):
             return render_template("register.html",messege = "Must provide valid email",name = name, surname = surname)
     
         if not password:
             return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
+        if len(password) < 8:
+            return render_template("register.html",messege = "Password must atleast be 8 characters", name = name, surname = surname, email = email)
+
+
         if not confirmation:
             return render_template("register.html",messege = "Must 'confirm' password", name = name, surname = surname, email = email)
         # check if passwords match
@@ -104,7 +115,7 @@ def register():
             session.pop('temp_location', None)
             return render_template("login.html")
         except ValueError:
-            return render_template("register.html",messege = "Email already exists :(")
+            return render_template("register.html",messege = "Account already exists :(")
     else:
         return render_template("register.html")
 
