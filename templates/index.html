@@ -28,7 +28,7 @@
 
     <!-- Footer: Button -->
     <div>
-      <form  onsubmit = "change()" action="/apply" method="post">
+      <form action="/apply" method="post">
         <input   name = "post_id" type="text" hidden value="{{post.post_id}}">
         {% if post.applicant_id == session["user_id"] %}
         <button  type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>

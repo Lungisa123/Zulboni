@@ -24,9 +24,9 @@
 
 {% if people %}
 <!--The ff buttons aim to subset search results-->
-   <button>All</button> <button>People</button> <button>Jobs</button>
-
-<!--for each item in the db structure their information as ff-->
+<div>
+<button>All</button> <button>People</button> <button>Jobs</button>
+</div>
 
 {% for user in people %}
 <!--person -->
@@ -44,7 +44,6 @@
                 alt="Profile picture" class="img-fluid" style="width: 150px; height:150px; border-radius: 50%;">
                 </a>
             </div>
-                <h1>{{test}}</h1>
 
             <div class="flex-grow-1 ms-3">
               <h5 class="mb-1">{{user.name  + " " + user.surname}}</h5>
@@ -120,7 +119,7 @@
 {% endfor%}
 
 {% else %}
-<h1>  No results found  </h1>
+<h1>  No results found3  </h1>
 
 {% endif %}
  </body>
