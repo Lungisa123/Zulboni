@@ -34,7 +34,13 @@ def after_request(response):
 @login_required
 def index():
     # shows owner, timestamp, posts
-    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token ORDER BY posts.timestamp DESC")
+    posts = db.execute("""SELECT * FROM posts 
+    JOIN users
+    ON posts.owner_url_token = users.url_token 
+    LEFT JOIN applications
+    ON applications.posts_id_key = posts.post_id
+    AND applications.applicant_id = ?  
+    ORDER BY posts.timestamp DESC""", session["user_id"])
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
@@ -54,6 +60,7 @@ def register():
              return render_template("register.html",messege = "Must provide surname", name = name)
         if not email:
             return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
+            # use regex to check if it is an actual email
         if not password:
             return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
         if not confirmation:
@@ -429,14 +436,14 @@ def apply():
         #change post button to intersted
         return redirect("/")
    
-@app.route("/my_post", methods = ["POST"])
-def my_posts()
+@app.route("/my_posts", methods = ["GET"])
+def my_posts():
      # select post posted by user
      # also all people who applied to thos posts
      # users, posts
-    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token ORDER BY posts.timestamp DESC")
+    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token WHERE users.id = ? ORDER BY posts.timestamp DESC",session["user_id"])
 
-    return render_template("my_posts.html")
+    return render_template("my_posts.html", posts = posts)
 
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above

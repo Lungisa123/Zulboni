@@ -5,8 +5,8 @@
 {% if posts%}
 {% for post in posts%}
 <!--photo starts here-->
-<br>
-<div class="card mb-3 shadow-sm" style="max-width: 450px; border-radius: 0%; ">
+<div class="container" style="padding-top: 15px;">
+<div class="card mb-1 shadow-sm mx-auto" style="max-width: 450px; border-radius: 0%; ">
   <div class="card-body">
 
     <!-- Header: Pic, Name, Timestamp -->
@@ -30,11 +30,16 @@
     <div>
       <form  onsubmit = "change()" action="/apply" method="post">
         <input   name = "post_id" type="text" hidden value="{{post.post_id}}">
+        {% if post.applicant_id == session["user_id"] %}
+        <button  id = "interest" type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
+      {% else %}
       <button  id = "interest" type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
+      {% endif %}
       </form>
     </div>
 
   </div>
+</div>
 </div>
 
 {%endfor%}

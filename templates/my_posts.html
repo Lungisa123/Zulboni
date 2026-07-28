@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+
+{% block main %}
+
+{% if posts%}
+{% for post in posts%}
+<!--photo starts here-->
+<br>
+
+<div class="card mb-3 shadow-sm" style="max-width: 450px; border-radius: 0%; ">
+  <div class="card-body">
+
+    <!-- Header: Pic, Name, Timestamp -->
+    <div class="d-flex align-items-center mb-3">
+      <div class="flex-shrink-0">
+        <a href="/profile_red/{{ session['url_token'] }}">
+          <img src="/get_img/{{ session['url_token'] }}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
+        </a>
+      </div>
+      <div class="ms-3">
+        <h6 class="mb-0 fw-bold">{{post.name}} {{post.surname}}</h6>
+        <small class="text-muted" style="font-size: 12px;">{{post.timestamp}}</small>
+      </div>
+    </div>
+    <hr style="background-color: navy;">
+
+    <!-- Body: Actual post content -->
+    <p class="card-text mb-3">{{post.content}}</p>
+    
+  <button  id = "applicants" style="background-color: navy;" class="btn btn-primary btn-sm w-100">Applicants</button>
+ <div id="dropdown" class="dropdown">
+  <!--person-->
+ </div>
+
+
+    <!-- Footer: DROPDOWN to show all applicants
+     
+    todo
+    -->
+   
+    
+
+  </div>
+</div>
+
+{%endfor%}
+{%else%}
+<h1>You have no posts</h1>
+{%endif%}
+
+ <!--show post with dropdown button 
+ when clcked return all users who applied
+ "include distance from lowest to highest"
+ with option to message or delete
+
+
+ if no posts show "You have no posts"
+ -->
+
+ 
+
+{% endblock %}

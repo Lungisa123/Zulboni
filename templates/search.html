@@ -16,6 +16,8 @@
     <form action="/search" method="post" class="search-form">
     <input name="search" class="search" placeholder="Search" type="search">
     </form>
+    
+    
 </nav>
 
 <h1>{{message}}</h1>
@@ -28,11 +30,11 @@
 
 {% for user in people %}
 <!--person -->
-<br>
+<div class="container" style="padding-top: 15px;">
 <section class = "searchp" class="w-100 px-4 py-5" >
   <div class="row d-flex justify-content-center">
     <div class="col col-md-9 col-lg-7 col-xl-6">
-      <div class="card" style="border-radius: 0%;">
+      <div class="card" style="border-radius: 5px;">
         <div class="card-body p-4">
           <div class="d-flex">
 
@@ -72,8 +74,12 @@
   <!--jobs-->
   <!-- user.content -->
 </section>
+</div>
 {% endfor%}
-{%endif%}
- 
+
+{% else %}
+<h1>  No results found  </h1>
+
+{% endif %}
  </body>
 </html>
