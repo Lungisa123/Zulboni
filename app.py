@@ -38,7 +38,7 @@ def index():
     JOIN users
     ON posts.owner_url_token = users.url_token 
     LEFT JOIN applications
-    ON applications.posts_id_key = posts.post_id
+    ON applications.post_id_key = posts.post_id
     AND applications.applicant_id = ?  
     ORDER BY posts.timestamp DESC""", session["user_id"])
     return render_template("index.html", posts = posts)
@@ -232,8 +232,17 @@ def search():
         #users
         search = request.form.get("search")
         if search:
-            # return people (query)
-            dict_people = db.execute("SELECT * FROM users WHERE name LIKE ? OR surname LIKE ? ", "%" + search + "%","%" + search + "%")
+            # return everything query
+            dict_people = db.execute("""SELECT * 
+            FROM users 
+            LEFT JOIN posts ON
+            users.url_token = posts.owner_url_token
+            LEFT JOIN applications
+            ON applications.post_id_key = posts.post_id
+            AND applications.applicant_id = ?
+            WHERE users.name LIKE ? 
+            OR users.surname LIKE ? 
+            OR posts.content LIKE ? """,session["user_id"] ,"%" + search + "%","%" + search + "%","%" + search + "%" )
             # find the person doing the seach first
             target_dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
             searcher_lat = float(target_dict[0]["latitude"])
