@@ -434,6 +434,8 @@ def my_posts()
      # select post posted by user
      # also all people who applied to thos posts
      # users, posts
+    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token ORDER BY posts.timestamp DESC")
+
     return render_template("my_posts.html")
 
 # ensure debug mode is on to get instant updates  kindly 
