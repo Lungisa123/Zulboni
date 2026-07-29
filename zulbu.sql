@@ -50,6 +50,14 @@ CREATE TABLE applications
 );
 
 
+CREATE TABLE experience(
+   "user_id" TEXT,
+   "bio" TEXT,
+   "Skills" TEXT,
+   "my_work" TEXT,
+   FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
 ALTER TABLE posts RENAME COLUMN id TO message_id;
 -- sho
 db.execute("SELECT DISTINCT
