@@ -450,7 +450,9 @@ def edit_profile():
         name =  request.form.get("name")
         surname = request.form.get("surname")
         email = request.form.get("email")
-        
+        bio = request.form.get("bio")
+        skills =  request.form.get("skills")
+        my_work = request.form.get("my_work")
         # check if all essential fields exist
         if not name:
             return render_template("edit_profile.html",messege = "Must provide name")
@@ -462,12 +464,20 @@ def edit_profile():
         try:
             db.execute("UPDATE  users  SET name = ?, surname = ?, email = ? WHERE id = ?",
                        name, surname,email, session["user_id"])
+            # check before insertion
+            if bio or skills or my_work:
+                db.execute("""UPDATE experience
+                SET bio = ?, skills = ?, my_work = ?
+                WHERE user_id = ?"""bio, skills, my_work)
             # redirect user to main profile
             return redirect("/profile")
         except ValueError:
             return render_template("edit_profile.html",messege = "Email already exists :(",name = name, surname = surname)
     else:    
-        dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+        dict = db.execute("""SELECT * FROM users
+        LEFT JOIN experience
+        ON users.id = experience.user_id 
+        WHERE id = ?""", session["user_id"])
         dict = dict[0]
         return render_template("edit_profile.html", dict = dict)
 # apply route when user clicks "interested"
