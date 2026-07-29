@@ -25,33 +25,35 @@
 {% if people %}
 <!--The ff buttons aim to subset search results-->
 <div >
-<form action = "/search"> 
-<button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> All </button>
+<form action = "/search" method="post"> 
+<input type="hidden" name="search" value="{{ query }}">
+
+<button name = "type" value = "all" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> All </button>
 <button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> People </button>
-<button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> Jobs </button>
+<button name = "type" value = "jobs" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> Jobs </button>
 </form>
 </div>
 
 {% for user in people %}
 <!--person -->
-{%if 'latidute' in user %}
+{%if 'latitude' in user and 'applicant_id' not in user%}
 <div class="container" style="padding-top: 15px;">
 <section class = "searchp" class="w-100 px-4 py-5" >
   <div class="row d-flex justify-content-center">
     <div class="col col-md-9 col-lg-7 col-xl-6">
-      <div class="card" style="border-radius: 5px;">
-        <div class="card-body p-4">
+      <div class="card" style="max-width: 440px; max-height: 180px; border-radius: 1px;">
+        <div class="card-body p-3">
           <div class="d-flex">
 
             <div class="flex-shrink-0">
             <a href = "/profile_red/{{user.url_token}}">
                 <img src="/get_img/{{user.url_token}}"
-                alt="Profile picture" class="img-fluid" style="width: 150px; height:150px; border-radius: 50%;">
+                alt="Profile picture" class="img-fluid" style="width: 100px; height:100px; border-radius: 50%;">
                 </a>
             </div>
 
             <div class="flex-grow-1 ms-3">
-              <h5 class="mb-1">{{user.name  + " " + user.surname}}</h5>
+              <h5 class="mb-1"><b>{{user.name }} {{user.surname}}</b> </h5>
               <!--to be edited-->
               <!--SKIllS-->
               <p class="mb-2 pb-1">Senior Journalist</p>

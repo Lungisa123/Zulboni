@@ -250,7 +250,6 @@ def search():
     if request.method == "POST":
         #users
         search = request.form.get("search")
-        #type = request.form.get("type")
         if search:
             # return everything query
             #people query
@@ -284,21 +283,24 @@ def search():
             WHERE posts.content LIKE    ?
             ORDER BY posts.timestamp DESC""", session["user_id"], "%" + search + "%")
 
+            # sort people by distance 
+            dict_people = sorted(dict_people, key = lambda person:person["distance"])
+
             # combine results
             all_items = dict_jobs +  dict_people
 
             # shuffle 
             random.shuffle(all_items)
-            return render_template("search.html", people = all_items)
-            
+            #return render_template("search.html", people = all_items)
+            s_type = request.form.get("type", "all")
             # filtering search
-            if type == 'people':
-                return render_template("search.html", people = dict_people)  
-
-            elif type == 'jobs':
-                return render_template("search.html", people = dict_jobs)
+            if s_type == 'people':
+                results = dict_people 
+            elif s_type == 'jobs':
+                results = dict_jobs
             else:
-                return render_template("search.html", people = all_items)
+                results = all_items
+            return render_template("search.html", people = results, query = search)
 
     return render_template("/search.html", message  = "Search Something")
 
