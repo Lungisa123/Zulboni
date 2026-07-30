@@ -6,7 +6,10 @@ CREATE TABLE users(
     "hash" TEXT NOT NULL,
     "url_token" TEXT UNIQUE,
     "latitude"  REAL NOT NULL,
-    "longitude" REAL NOT NULL
+    "longitude" REAL NOT NULL,
+    "bio" TEXT,
+    "Skills" TEXT,
+    "my_work" TEXT
 );
 -- verification??
  --"skills" TEXT NOT NULL

@@ -232,7 +232,7 @@ def img_re(url_token):
 
     if not rows:
         # show default img
-        return send_from_directory('static', 'img.jpg')
+        return send_from_directory('static', 'img.jpeg')
     blob_data = rows[0]["img"]
     mimetype = rows[0]["mimetype"]
     return send_file(
@@ -459,24 +459,17 @@ def edit_profile():
         if not surname:
              return render_template("edit_profile.html",messege = "Must provide surname", name = name)
         if not email:
-            return render_template("edit_profile.html",messege = "Must provide email",name = name, surname = surname)
+            return render_template("edit_profile.html", messege = "Must provide email",name = name, surname = surname)
             # update user in the db
         try:
-            db.execute("UPDATE  users  SET name = ?, surname = ?, email = ? WHERE id = ?",
-                       name, surname,email, session["user_id"])
-            # check before insertion
-            if bio or skills or my_work:
-                db.execute("""UPDATE experience
-                SET bio = ?, skills = ?, my_work = ?
-                WHERE user_id = ?"""bio, skills, my_work)
+            db.execute("UPDATE  users  SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? WHERE id = ?",name, surname,email, bio, skills, my_work, session["user_id"])
+            
             # redirect user to main profile
             return redirect("/profile")
         except ValueError:
             return render_template("edit_profile.html",messege = "Email already exists :(",name = name, surname = surname)
     else:    
-        dict = db.execute("""SELECT * FROM users
-        LEFT JOIN experience
-        ON users.id = experience.user_id 
+        dict = db.execute("""SELECT * FROM users 
         WHERE id = ?""", session["user_id"])
         dict = dict[0]
         return render_template("edit_profile.html", dict = dict)
