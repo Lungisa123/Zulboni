@@ -126,6 +126,15 @@
 {% endfor%}
 
 {% else %}
+<div >
+<form action = "/search" method="post"> 
+<input type="hidden" name="search" value="{{ query }}">
+
+<button name = "type" value = "all" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> All </button>
+<button name = "type" value = "people" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> People </button>
+<button name = "type" value = "jobs" style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1"> Jobs </button>
+</form>
+</div>
 <h1>  No results found3  </h1>
 
 {% endif %}
