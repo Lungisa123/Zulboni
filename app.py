@@ -300,7 +300,11 @@ def search():
                 results = dict_jobs
             else:
                 results = all_items
-            return render_template("search.html", people = results, query = search)
+            if (results):
+                return render_template("search.html", people = results, query = search)
+            else:
+                return render_template("search.html", query = search, message = "No results found")
+
 
     return render_template("/search.html", message  = "Search Something")
 
