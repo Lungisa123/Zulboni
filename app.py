@@ -504,7 +504,6 @@ def my_posts():
 
 @app.route("/notifications")
 def notifications():
-    return render_template("notifications.html")
     # show user people interested in job_posts
     #users,posts,applications
     #applicants = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token JOIN applications ON applications.post_id_key = posts.post_id WHERE posts.owner_url_token = ?", session['url_token'])
