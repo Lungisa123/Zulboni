@@ -123,6 +123,17 @@ ORDER BY latest_message_timestamp DESC""", session["user_id"], url_token)
 
 ;
 
+4759bada0de608ed623e7a5cf6e5bb2e
+SELECT name, surname 
+FROM users WHERE id 
+IN(
+SELECT applications.applicant_id FROM posts 
+JOIN users 
+ON posts.owner_url_token = users.url_token
+JOIN applications
+ON applications.post_id_key = posts.post_id 
+WHERE posts.owner_url_token = ?)
+
 
 
 

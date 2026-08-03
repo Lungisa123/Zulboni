@@ -502,6 +502,32 @@ def my_posts():
 
     return render_template("my_posts.html", posts = posts)
 
+@app.route("/notifications")
+def notifications():
+    return render_template("notifications.html")
+    # show user people interested in job_posts
+    #users,posts,applications
+    #applicants = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token JOIN applications ON applications.post_id_key = posts.post_id WHERE posts.owner_url_token = ?", session['url_token'])
+    applicants = db.execute(""" 
+    SELECT name, surname 
+    FROM users 
+    WHERE id 
+    IN
+    (
+    SELECT applications.applicant_id
+    FROM posts 
+    JOIN users 
+    ON posts.owner_url_token = users.url_token
+    JOIN applications
+    ON applications.post_id_key = posts.post_id 
+    WHERE posts.owner_url_token = ?
+    )""",session['url_token'])
+    if applicants:
+        return render_template("notifications.html", applicants = applicants)
+    else:
+        return render_template("notifications.html", message = "No Notifications")
+
+
 # ensure debug mode is on to get instant updates  kindly 
 #ensure this line is always at bottom any code you write should  be above
 
