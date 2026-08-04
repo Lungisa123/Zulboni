@@ -133,7 +133,14 @@ ON posts.owner_url_token = users.url_token
 JOIN applications
 ON applications.post_id_key = posts.post_id 
 WHERE posts.owner_url_token = ?)
-
+users, posts, applications
+-- getting posts, applicant
+SELECT * FROM applications 
+JOIN posts 
+ON applications.post_id_key = posts.post_id 
+JOIN users
+ON applications.applicant_id 
+GROUP BY post_id_key;
 
 
 
