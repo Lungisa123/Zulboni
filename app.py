@@ -473,24 +473,31 @@ def edit_profile():
         except ValueError:
             return render_template("edit_profile.html",messege = "Email already exists :(",name = name, surname = surname)
     else:    
-        dict = db.execute("""SELECT * FROM users 
+        dict_per = db.execute("""SELECT * FROM users 
         WHERE id = ?""", session["user_id"])
-        dict = dict[0]
-        return render_template("edit_profile.html", dict = dict)
+        dict_per = dict_per[0]
+        return render_template("edit_profile.html", dict = dict_per)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
 def apply():
     #get post id
     post_id = request.form.get("post_id")
     user_id = session["user_id"]
-    rows = db.execute("SELECT * FROM applications WHERE post_id_key = ? AND applicant_id = ?", post_id, user_id)
+    rows = db.execute("""SELECT * FROM applications
+    WHERE post_id_key = ? 
+    AND applicant_id = ?""", post_id, user_id)
     # change post button to uniterested
     if not rows:
-        db.execute("INSERT INTO applications (post_id_key, applicant_id) VALUES (?, ?)", post_id, user_id)
+        db.execute("""INSERT INTO applications 
+        (post_id_key, applicant_id) 
+        VALUES (?, ?)""", post_id, user_id)
+
         return redirect("/")
     else:
-        db.execute("DELETE FROM applications WHERE post_id_key = ? AND applicant_id = ?", post_id, user_id)
-        #change post button to intersted
+        db.execute("""DELETE FROM applications 
+        WHERE post_id_key = ? 
+        AND applicant_id = ?""", post_id, user_id)
+        #change post button to interested
         return redirect("/")
    
 @app.route("/my_posts", methods = ["GET"])
@@ -498,7 +505,11 @@ def my_posts():
      # select post posted by user
      # also all people who applied to thos posts
      # users, posts
-    posts = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token WHERE users.id = ? ORDER BY posts.timestamp DESC",session["user_id"])
+    posts = db.execute("""SELECT * FROM posts
+    JOIN users
+    ON posts.owner_url_token = users.url_token
+    WHERE users.id = ? 
+    ORDER BY posts.timestamp DESC""",session["user_id"])
 
     return render_template("my_posts.html", posts = posts)
 

@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    notifications
+{% endblock %}
+
+{% block main %}
+ Notifications 
+<hr>
+{{message}}
+{% for applicant in applicants %}
+<div>
+    {{applicant.name}} {{applicant.surname}} is interested on your post
+</div>
+{% endfor %}
+{% endblock %}

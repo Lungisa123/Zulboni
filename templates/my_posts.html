@@ -30,17 +30,21 @@
   <button  id = "applicants" style="background-color: navy;" class="btn btn-primary btn-sm w-100">Applicants</button>
  <div id="dropdown" class="dropdown">
   <!--person-->
+  {% if post.applicant_id%}
  <div>
+   
+  <!--img-->
 
-
-    <!-- Footer: DROPDOWN to show all applicants
-     
-    todo
+    <!-- name surname
+     message, delete
     -->
    
     
 
   </div>
+  {%else%}
+  No applicants
+  {% endif %}
 </div>
 
 {%endfor%}

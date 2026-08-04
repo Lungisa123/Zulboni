@@ -139,8 +139,10 @@ SELECT * FROM applications
 JOIN posts 
 ON applications.post_id_key = posts.post_id 
 JOIN users
-ON applications.applicant_id 
-GROUP BY post_id_key;
+ON applications.applicant_id = users.id
+WHERE posts.owner_url_token = '4759bada0de608ed623e7a5cf6e5bb2e'
+GROUP BY post_id_key
+ORDER BY posts.timestamp DESC;
 
 
 
