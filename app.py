@@ -511,7 +511,29 @@ def my_posts():
     WHERE users.id = ? 
     ORDER BY posts.timestamp DESC""",session["user_id"])
 
-    return render_template("my_posts.html", posts = posts)
+    if posts:
+
+        # get applicants if user has posts
+        applicants = db.execute("""
+        SELECT * FROM applications 
+        JOIN users
+        ON applications.applicant_id = users.id
+        WHERE post_id_key 
+        IN (SELECT post_id 
+        FROM posts 
+        WHERE owner_url_token = ?)""",session["url_token"])
+        # if id's are similar then add the applicant
+
+        for post in posts:
+            post["applicants"] = []
+
+            for applicant in applicants:
+                if applicant["post_id_key"] == post["post_id"]:
+                    post["applicants"].append(applicant)
+
+        return render_template("my_posts.html", posts = posts)
+    else:
+        return render_template("my_posts.html", message = "You have no posts yet")
 
 @app.route("/notifications")
 def notifications():

@@ -2,7 +2,8 @@
 
 {% block main %}
 
-{% if posts%}
+<h1><b>{{message}}</b></h1>
+
 {% for post in posts%}
 <!--photo starts here-->
 <br>
@@ -28,40 +29,27 @@
     <p class="card-text mb-3">{{post.content}}</p>
     
   <button  id = "applicants" style="background-color: navy;" class="btn btn-primary btn-sm w-100">Applicants</button>
- <div id="dropdown" class="dropdown">
   <!--person-->
-  {% if post.applicant_id%}
- <div>
-   
-  <!--img-->
-
-    <!-- name surname
-     message, delete
-    -->
-   
-    
-
+  {% if post.applicants %}
+ 
+  {% for applicant in post.applicants %}
+  <div>
+     {{applicant.name}} {{applicant.surname}}
   </div>
-  {%else%}
-  No applicants
+  {% endfor %}
+
+  {% else %}
+  <div>
+   NO applicants
+  </div>
   {% endif %}
-</div>
 
 {%endfor%}
-{%else%}
-<h1>You have no posts</h1>
-{%endif%}
 
  <!-- name, surname, img, message, delete
  show post with dropdown button 
  when clcked return all users who applied
  "include distance from lowest to highest"
  with option to message or delete
-
-
- if no posts show "You have no posts"
- -->
-
- 
-
+-->
 {% endblock %}
