@@ -521,7 +521,7 @@ def my_posts():
         WHERE post_id_key 
         IN (SELECT post_id 
         FROM posts 
-        WHERE owner_url_token = ?)""",session["url_token"])
+        WHERE owner_url_token = ?) ORDER BY post_id_key """,session["url_token"])
         # if id's are similar then add the applicant
 
         for post in posts:

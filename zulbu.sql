@@ -147,3 +147,12 @@ ORDER BY posts.timestamp DESC;
 SELECT COUNT(*) FROM applications JOIN users ON applications.applicant_id = users.id WHERE post_id_key IN(
 
 SELECT post_id FROM posts WHERE owner_url_token = '4759bada0de608ed623e7a5cf6e5bb2e') GROUP BY post_id_key;
+
+
+SELECT * FROM applications 
+        JOIN users
+        ON applications.applicant_id = users.id
+        WHERE post_id_key 
+        IN (SELECT post_id 
+        FROM posts 
+        WHERE owner_url_token ='4759bada0de608ed623e7a5cf6e5bb2e' ) ORDER BY post_id_key
