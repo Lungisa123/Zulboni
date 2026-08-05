@@ -73,6 +73,7 @@ def register():
 
         # use regex to check if it is an actual email
         email_regex = r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
+        
         if not re.fullmatch(email_regex, email):
             return render_template("register.html",messege = "Must provide valid email",name = name, surname = surname)
     
@@ -80,7 +81,6 @@ def register():
             return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
         if len(password) < 8:
             return render_template("register.html",messege = "Password must atleast be 8 characters", name = name, surname = surname, email = email)
-
 
         if not confirmation:
             return render_template("register.html",messege = "Must 'confirm' password", name = name, surname = surname, email = email)
@@ -102,16 +102,20 @@ def register():
             lat_float = float(lat)
             lng_float = float(lng)
         except ValueError:
-            return "Nice try! Coordinates must be valid decimal numbers.", 400
+            return  render_template("register.html", messege = "Invalid coordinates.")
 
         if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
-           return "Security block: Invalid geographical boundaries.", 400
+           return render_template("register.html", messege = "Invalid coordinates.")
         
         if lat_float == 0.0 and lng_float == 0.0:
-           return "Security block: Fake location detected.", 400
+           return render_template("register.html", messege = "Invalid coordinates.")
+
         try:
-            db.execute("INSERT INTO users (name, surname, email, hash,url_token, latitude, longitude) VALUES (?,?,?,?,?,?,?)",
+            db.execute("""INSERT INTO users 
+            (name, surname, email, hash,url_token, latitude, longitude) 
+            VALUES (?,?,?,?,?,?,?)""",
                        name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
+
             session.pop('temp_location', None)
             return render_template("login.html")
         except ValueError:
@@ -173,30 +177,31 @@ def logout():
 @app.route("/profile")
 def profile():
     # retrieve user info from the database
-    dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
-    dict = dict[0]
-    return render_template("profile.html", dict = dict )
+    dict_user = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+    dict_user = dict_user[0]
+    return render_template("profile.html", dict = dict_user )
 
 @app.route("/pic", methods = ["GET", "POST"])
 def pic():
     if request.method == "POST":
     # check for rows
         if "img" not in request.files:
-            return "No file part", 400
+            return render_template("edit_peofile.html", message3 = "No file part")
         img = request.files["img"]
         if not img:
-            return "No uploaded files"
+            return render_template("edit_peofile.html", message3 = "No uploaded files")
         # ensure file uploades is the correct file
-        image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif", "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
+        image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif",
+        "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
 
         if img.filename == "":
-            return "No file selected", 400
+            return render_template("edit_peofile.html", message3 = "No file selected")
 
         blob_img = img.read()
         # striclty read the file to ensure it the correct type
         mimetype = magic.from_buffer(blob_img, mime=True)
         if mimetype not in image_mimetypes:
-            return "file not supported"
+            return  render_template("edit_peofile.html", message3 = "file not supported")
        # resize the image
         try:
            img = Image.open(io.BytesIO(blob_img))
@@ -213,15 +218,19 @@ def pic():
            mimetype = "image/png"
 
         except Exception as e:
-             return f"Error processing image: {str(e)}", 500
+             return render_template("edit_peofile.html", message3 = "error processing image")
 
         rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
         if rows:
-               db.execute("UPDATE imgs SET img = ?, mimetype = ? WHERE user_url_token = ?", blob_img_output,mimetype, session["url_token"])
+               db.execute("""UPDATE imgs 
+               SET img = ?, mimetype = ? 
+               WHERE user_url_token = ?""", blob_img_output,mimetype, session["url_token"])
     # else insert
         else:
-            db.execute("INSERT INTO imgs (user_url_token,img,mimetype) VALUES (?,?,?) ", session["url_token"], blob_img_output, mimetype)
+            db.execute("""INSERT INTO imgs 
+            (user_url_token,img,mimetype) 
+            VALUES (?,?,?) """, session["url_token"], blob_img_output, mimetype)
     return redirect("/profile")
 
 
@@ -291,8 +300,9 @@ def search():
 
             # shuffle 
             random.shuffle(all_items)
-            #return render_template("search.html", people = all_items)
+
             s_type = request.form.get("type", "all")
+
             # filtering search
             if s_type == 'people':
                 results = dict_people 
@@ -300,6 +310,7 @@ def search():
                 results = dict_jobs
             else:
                 results = all_items
+            # ensure results exist else return message   
             if (results):
                 return render_template("search.html", people = results, query = search)
             else:
@@ -326,7 +337,9 @@ def send(url_token):
             time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             # tobe changed
             db.execute(
-                "INSERT INTO messages (content, timestamp, sender_id, recipient_url_token) VALUES (?,?,?,?)",
+                """INSERT INTO messages 
+                (content, timestamp, sender_id, recipient_url_token) 
+                VALUES (?,?,?,?)""",
                 message, time_stamp, session["user_id"], url_token )
         return redirect(url_for("send", url_token=url_token))
 
@@ -335,11 +348,13 @@ def send(url_token):
     my_token = user_token_query[0]["url_token"]
 
     chat_history = db.execute(
-        """SELECT content, timestamp, sender_id
+        """
+        SELECT content, timestamp, sender_id
         FROM messages
         WHERE (sender_id = ? AND recipient_url_token = ?)
-           OR (sender_id = ? AND recipient_url_token = ?)
-        ORDER BY timestamp ASC """, session["user_id"], url_token, rec_numeric_id,my_token
+        OR (sender_id = ? AND recipient_url_token = ?)
+        ORDER BY timestamp ASC 
+        """, session["user_id"], url_token, rec_numeric_id,my_token
     )
     receiver = db.execute("SELECT name, surname FROM users WHERE url_token = ?", url_token)
 
@@ -387,7 +402,10 @@ def post():
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             post_url_token = secrets.token_hex(16)
             # insert content in the db
-            db.execute("INSERT INTO posts (content,owner_url_token,timestamp) VALUES (?,?,?)", content, session["url_token"], timestamp)
+            db.execute("""
+            INSERT INTO posts 
+            (content,owner_url_token,timestamp) 
+            VALUES (?,?,?)""", content, session["url_token"], timestamp)
             return redirect("/")
 
 
@@ -445,7 +463,7 @@ def save_location():
     }
     
     # Return HTTP 200 OK so the frontend script undisables the button
-    return jsonify({"message": "Location saved to session"}), 200
+    #return jsonify({"message": "Location saved to session"}), 200
 
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
@@ -466,7 +484,10 @@ def edit_profile():
             return render_template("edit_profile.html", messege = "Must provide email",name = name, surname = surname)
             # update user in the db
         try:
-            db.execute("UPDATE  users  SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? WHERE id = ?",name, surname,email, bio, skills, my_work, session["user_id"])
+            db.execute("""
+            UPDATE  users  
+            SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? 
+            WHERE id = ?""",name, surname,email, bio, skills, my_work, session["user_id"])
             
             # redirect user to main profile
             return redirect("/profile")
@@ -563,7 +584,7 @@ def notifications():
 
 
 # ensure debug mode is on to get instant updates  kindly 
-#ensure this line is always at bottom any code you write should  be above
+# ensure this line is always at bottom any code you write should  be above
 
 #if __name__ == "__main__":
     #app.run(debug=True)
