@@ -39,7 +39,7 @@
                 <p class="mb-0">Name</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"><input name = "name" placeholder="Name" type="text" value = "{{dict.name if dict.name else ''}}"></p>
+                <p class="text-muted mb-0"><input name = "name" placeholder="Name" type="text" value = "{{dict.name if dict.name else name }}"></p>
               </div>
             </div>
 
@@ -49,7 +49,7 @@
                 <p class="mb-0">Surname</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"><input  name = "surname" placeholder="Surname" type="text" value = "{{dict.surname}}"></p>
+                <p class="text-muted mb-0"><input  name = "surname" placeholder="Surname" type="text" value = "{{dict.surname if dict.surname else surname}}"></p>
               </div>
             </div>
 
@@ -60,7 +60,7 @@
                 <p class="mb-0">Email</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "email" placeholder="Email" value="{{dict.email}}"> </p>
+                <p class="text-muted mb-0"> <input type="text" name = "email" placeholder="Email" value="{{dict.email if dict.email else email}}"> </p>
               </div>
             </div>
 
@@ -71,7 +71,7 @@
                 <p class="mb-0">Bio(optional)</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "bio" placeholder="Bio" value="{{dict.bio}}"></p>
+                <p class="text-muted mb-0"> <input type="text" name = "bio" placeholder="Bio" value="{{dict.bio if dict.bio else bio}}"></p>
               </div>
             </div>
 
@@ -82,7 +82,7 @@
                 <p class="mb-0">Skills(optional)</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "skills" placeholder="Skills" value="{{dict.Skills}}"></p>
+                <p class="text-muted mb-0"> <input type="text" name = "skills" placeholder="Skills" value="{{dict.Skills id dict.Skills else Skills}}"></p>
               </div>
             </div>
 
@@ -93,7 +93,7 @@
                 <p class="mb-0">Experience(optional)</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "my_work" placeholder="My work" value="{{dict.my_work}}"></p>
+                <p class="text-muted mb-0"> <input type="text" name = "my_work" placeholder="My work" value="{{dict.my_work if dict.my_work else my_work}}"></p>
               </div>
             </div>
 

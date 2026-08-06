@@ -372,11 +372,12 @@ def send(url_token):
                 VALUES (?,?,?,?)""",
                 message, time_stamp, session["user_id"], url_token )
             db.execute("COMMIT")
-        return redirect(url_for("send", url_token=url_token))
+        return redirect(url_for("send", url_token = url_token))
 
     #Fetch the complete chronological chat history between these two users
-    user_token_query = db.execute("SELECT url_token FROM users WHERE id = ?", session["user_id"])
-    my_token = user_token_query[0]["url_token"]
+    #user_token_query = db.execute("SELECT url_token FROM users WHERE id = ?", session["user_id"])
+    my_token = session['url_token']
+    #user_token_query[0]["url_token"]
 
     chat_history = db.execute(
         """
@@ -394,10 +395,11 @@ def send(url_token):
 @app.route("/receive")
 def receive():
 # get url token
-    url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
-    if not url:
-        return redirect(url_for("login"))
-    url_token = url[0]["url_token"]
+    #url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
+    #if not url:
+        #return redirect(url_for("login"))
+    url_token = session["url_token"] 
+    #url[0]["url_token"]
 
     mess = db.execute(
         """
@@ -450,9 +452,9 @@ def post():
 @app.route("/chats")
 def chats():
 # get recipient url_token
-    url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
-    if not url:
-       return redirect(url_for("login"))
+    #url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
+    #if not url:
+       #return redirect(url_for("login"))
     url_token = session['url_token']
 # should show show people name, surname pic maybe
     people = db.execute("""
@@ -513,29 +515,30 @@ def edit_profile():
         my_work = request.form.get("my_work")
         # check if all essential fields exist
         if not name:
-            return render_template("edit_profile.html", dict = dict_per ,messege = "Must provide name")
+            return render_template("edit_profile.html", 
+            messege = "Must provide name",  name = name, surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
         if not surname:
-             return render_template("edit_profile.html", dict = dict_per, messege = "Must provide surname", name = name)
+             return render_template("edit_profile.html", messege = "Must provide surname", name = name,  surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
         if not email:
-            return render_template("edit_profile.html", dict = dict_per,messege = "Must provide email",name = name, surname = surname)
+            return render_template("edit_profile.html", messege = "Must provide email",name = name, surname = surname,  email = email, bio = bio, Skills = skills, my_work = my_work)
             # update user in the db
         try:
-            db.execute("BEGIN TRANSACTION")
+            #db.execute("BEGIN TRANSACTION")
             db.execute("""
             UPDATE  users  
             SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? 
             WHERE id = ?""",name, surname,email, bio, skills, my_work, session["user_id"])
-            db.execute("COMMIT")
+            #db.execute("COMMIT")
 
             
             # redirect user to main profile
             return redirect("/profile")
         except ValueError:
-            return render_template("edit_profile.html",messege = "Email already exists :(", dict = dict_per ,name = name, surname = surname)
+            return render_template("edit_profile.html",messege = "Email already exists :(",name = name, surname = surname)
     else:    
-        #dict_per = db.execute("""SELECT * FROM users 
-        #WHERE id = ?""", session["user_id"])
-        #dict_per = dict_per[0]
+        dict_per = db.execute("""SELECT * FROM users 
+        WHERE id = ?""", session["user_id"])
+        dict_per = dict_per[0]
         return render_template("edit_profile.html", dict = dict_per)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
