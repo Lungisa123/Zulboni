@@ -79,7 +79,10 @@
                     <form action = "/send/{{applicant.url_token}}" method = "get" >
                     <button class="btn btn-primary btn-sm">Message</button>
                     </form>
-                    <form action="#">
+                    <form action="/remove" method="post">
+                        <input type="text" name = 'url_token' hidden value="{{applicant.url_token}}">
+                        <input type="text" name="post_id" value="{{post.post_id}}">
+ 
                     <button class="btn btn-danger btn-sm">Remove</button>
                     </form>
                 </div>

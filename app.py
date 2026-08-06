@@ -542,7 +542,7 @@ def apply():
     rows = db.execute("""SELECT * FROM applications
     WHERE post_id_key = ? 
     AND applicant_id = ?""", post_id, user_id)
-    # change post button to uniterested
+    # change post button to uninterested
     if not rows:
        # db.execute("BEGIN TRANSACTION")
         db.execute("""INSERT INTO applications 
@@ -620,6 +620,23 @@ def notifications():
         return render_template("notifications.html", applicants = applicants)
     else:
         return render_template("notifications.html", message = "No Notifications")
+
+# remove user from applicants
+@app.route("/remove")
+def remove():
+    url = request.form.get("url_token")
+    id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
+    if not id:
+        return Nonsense
+    post_id = request.form.get("post_id")
+    if not post_id:
+        return Nonsense
+    #db.execute("BEGIN TRANSACTION")
+    db.execute("""DELETE FROM applications 
+    WHERE post_id_key = ? 
+    AND applicant_id = ?""", post_id, id)
+       # db.execute("COMMIT")
+
 
 
 # ensure debug mode is on to get instant updates  kindly 

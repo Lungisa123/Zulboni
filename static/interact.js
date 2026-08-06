@@ -57,5 +57,3 @@ function onLocationDenied(error) {
 // interest button
 
 // clicking unintersted
-// check if strings equal
-// notify uninterested ---and remove user from the list
