@@ -24,7 +24,7 @@
             <button  style="background-color: navy;" class="btn btn-primary w-100" type = "submit">Upload</button>  
          </form>
           </div>
-          {{message3}}
+          <div class = "error">{{message3}}</div>
         </div>
       </div>
     </form>
@@ -39,7 +39,7 @@
                 <p class="mb-0">Name</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0"><input name = "name" placeholder="Name" type="text" value = "{{dict.name}}"></p>
+                <p class="text-muted mb-0"><input name = "name" placeholder="Name" type="text" value = "{{dict.name if dict.name else ''}}"></p>
               </div>
             </div>
 

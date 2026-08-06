@@ -18,12 +18,12 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 # tobe edited with @app.errorhandler
-# Limit to 7 Megabytes
+# Limit to 6 Megabytes
 # stop bot submissions
 limiter = Limiter(key_func = get_remote_address, app=app)
 
 
-app.config['MAX_CONTENT_LENGTH'] =  7 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
 
 db = SQL("sqlite:///zulbo.db")
@@ -111,10 +111,12 @@ def register():
            return render_template("register.html", messege = "Invalid coordinates.")
 
         try:
+            db.execute("BEGIN TRANSACTION")
             db.execute("""INSERT INTO users 
             (name, surname, email, hash,url_token, latitude, longitude) 
             VALUES (?,?,?,?,?,?,?)""",
                        name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
+            db.execute("COMMIT")
 
             session.pop('temp_location', None)
             return render_template("login.html")
@@ -184,24 +186,40 @@ def profile():
 @app.route("/pic", methods = ["GET", "POST"])
 def pic():
     if request.method == "POST":
-    # check for rows
+
         if "img" not in request.files:
-            return render_template("edit_peofile.html", message3 = "No file part")
+            # querry db
+            dict_per = db.execute("""SELECT * FROM users 
+            WHERE id = ?""", session["user_id"])
+            dict_per = dict_per[0]
+            return render_template("edit_profile.html", dict = dict_per, message3 = "No file part")
+
         img = request.files["img"]
+        # only query if error occurs
         if not img:
-            return render_template("edit_peofile.html", message3 = "No uploaded files")
+            dict_per = db.execute("""SELECT * FROM users 
+            WHERE id = ?""", session["user_id"])
+            dict_per = dict_per[0]
+            return render_template("edit_profile.html", dict = dict_per, message3 = "No selected file")
         # ensure file uploades is the correct file
         image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif",
         "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
 
         if img.filename == "":
-            return render_template("edit_peofile.html", message3 = "No file selected")
+            dict_per = db.execute("""SELECT * FROM users 
+            WHERE id = ?""", session["user_id"])
+            dict_per = dict_per[0]
+            return render_template("edit_profile.html", dict = dict_per, message3 = "No file selected")
 
         blob_img = img.read()
         # striclty read the file to ensure it the correct type
         mimetype = magic.from_buffer(blob_img, mime=True)
         if mimetype not in image_mimetypes:
-            return  render_template("edit_peofile.html", message3 = "file not supported")
+            # file not supported
+            dict_per = db.execute("""SELECT * FROM users 
+            WHERE id = ?""", session["user_id"])
+            dict_per = dict_per[0]
+            return  render_template("edit_profile.html", dict = dict_per  ,message3 = "File not supported")
        # resize the image
         try:
            img = Image.open(io.BytesIO(blob_img))
@@ -218,30 +236,39 @@ def pic():
            mimetype = "image/png"
 
         except Exception as e:
-             return render_template("edit_peofile.html", message3 = "error processing image")
+            dict_per = db.execute("""SELECT * FROM users 
+            WHERE id = ?""", session["user_id"])
+            dict_per = dict_per[0]
+            return render_template("edit_peofile.html", dict = dict_per, message3 = "error processing image")
 
         rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
         if rows:
+               db.execute("BEGIN TRANSACTION")
                db.execute("""UPDATE imgs 
                SET img = ?, mimetype = ? 
                WHERE user_url_token = ?""", blob_img_output,mimetype, session["url_token"])
+               db.execute("COMMIT")
     # else insert
         else:
+            db.execute("BEGIN TRANSACTION")
             db.execute("""INSERT INTO imgs 
             (user_url_token,img,mimetype) 
             VALUES (?,?,?) """, session["url_token"], blob_img_output, mimetype)
+            db.execute("COMMIT")
     return redirect("/profile")
 
 
  # retrieve imgs from the database
 @app.route("/get_img/<url_token>")
 def img_re(url_token):
+
     rows = db.execute("SELECT img,mimetype FROM imgs WHERE user_url_token = ?", url_token)
 
     if not rows:
         # show default img
         return send_from_directory('static', 'img.jpeg')
+
     blob_data = rows[0]["img"]
     mimetype = rows[0]["mimetype"]
     return send_file(
@@ -251,6 +278,9 @@ def img_re(url_token):
 @app.route("/pr2/<url_token>")
 def pr2(url_token):
     person = db.execute("SELECT * FROM users WHERE url_token = ?", url_token)
+    if not person:
+        return "User Not Found"
+
     if person:
         return render_template("profile_2.html", person = person)
 
@@ -290,16 +320,11 @@ def search():
             ON applications.post_id_key = posts.post_id
             AND applications.applicant_id = ?  
             WHERE posts.content LIKE    ?
-            ORDER BY posts.timestamp DESC""", session["user_id"], "%" + search + "%")
+            ORDER BY posts.timestamp DESC""", 
+            session["user_id"], "%" + search + "%")
 
             # sort people by distance 
             dict_people = sorted(dict_people, key = lambda person:person["distance"])
-
-            # combine results
-            all_items = dict_jobs +  dict_people
-
-            # shuffle 
-            random.shuffle(all_items)
 
             s_type = request.form.get("type", "all")
 
@@ -309,6 +334,10 @@ def search():
             elif s_type == 'jobs':
                 results = dict_jobs
             else:
+                # combine results
+                all_items = dict_jobs +  dict_people
+                # shuffle 
+                random.shuffle(all_items)
                 results = all_items
             # ensure results exist else return message   
             if (results):
@@ -327,7 +356,7 @@ def send(url_token):
 
     receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
     if not receiver_data:
-        return "user not found"
+        return "Not Found", 404
     rec_numeric_id = receiver_data[0]["id"]
     receiver = receiver_data[0]
 
@@ -336,11 +365,13 @@ def send(url_token):
         if message:
             time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             # tobe changed
+            db.execute("BEGIN TRANSACTION")
             db.execute(
                 """INSERT INTO messages 
                 (content, timestamp, sender_id, recipient_url_token) 
                 VALUES (?,?,?,?)""",
                 message, time_stamp, session["user_id"], url_token )
+            db.execute("COMMIT")
         return redirect(url_for("send", url_token=url_token))
 
     #Fetch the complete chronological chat history between these two users
@@ -396,16 +427,18 @@ def post():
         if len(content) < 9:
              return render_template("post.html", messege = "Write something tangible")
         if len(tmp_strip) > 1000:
-            return render_template("post.html", messege = "Could not post too, content exceeded limits")
+            return render_template("post.html", messege = "Could not post, content exceeded limits")
 
         else:
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             post_url_token = secrets.token_hex(16)
             # insert content in the db
+            db.execute("BEGIN TRANSACTION")
             db.execute("""
             INSERT INTO posts 
             (content,owner_url_token,timestamp) 
             VALUES (?,?,?)""", content, session["url_token"], timestamp)
+            db.execute("COMMIT")
             return redirect("/")
 
 
@@ -420,7 +453,7 @@ def chats():
     url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
     if not url:
        return redirect(url_for("login"))
-    url_token = url[0]["url_token"]
+    url_token = session['url_token']
 # should show show people name, surname pic maybe
     people = db.execute("""
     SELECT users.id,name,surname,url_token,
@@ -467,6 +500,9 @@ def save_location():
 
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
+    dict_per = db.execute("""SELECT * FROM users 
+    WHERE id = ?""", session["user_id"])
+    dict_per = dict_per[0]
     # retrieve user info from the database
     if request.method == "POST":
         name =  request.form.get("name")
@@ -477,26 +513,29 @@ def edit_profile():
         my_work = request.form.get("my_work")
         # check if all essential fields exist
         if not name:
-            return render_template("edit_profile.html",messege = "Must provide name")
+            return render_template("edit_profile.html", dict = dict_per ,messege = "Must provide name")
         if not surname:
-             return render_template("edit_profile.html",messege = "Must provide surname", name = name)
+             return render_template("edit_profile.html", dict = dict_per, messege = "Must provide surname", name = name)
         if not email:
-            return render_template("edit_profile.html", messege = "Must provide email",name = name, surname = surname)
+            return render_template("edit_profile.html", dict = dict_per,messege = "Must provide email",name = name, surname = surname)
             # update user in the db
         try:
+            db.execute("BEGIN TRANSACTION")
             db.execute("""
             UPDATE  users  
             SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? 
             WHERE id = ?""",name, surname,email, bio, skills, my_work, session["user_id"])
+            db.execute("COMMIT")
+
             
             # redirect user to main profile
             return redirect("/profile")
         except ValueError:
-            return render_template("edit_profile.html",messege = "Email already exists :(",name = name, surname = surname)
+            return render_template("edit_profile.html",messege = "Email already exists :(", dict = dict_per ,name = name, surname = surname)
     else:    
-        dict_per = db.execute("""SELECT * FROM users 
-        WHERE id = ?""", session["user_id"])
-        dict_per = dict_per[0]
+        #dict_per = db.execute("""SELECT * FROM users 
+        #WHERE id = ?""", session["user_id"])
+        #dict_per = dict_per[0]
         return render_template("edit_profile.html", dict = dict_per)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
@@ -509,15 +548,19 @@ def apply():
     AND applicant_id = ?""", post_id, user_id)
     # change post button to uniterested
     if not rows:
+        db.execute("BEGIN TRANSACTION")
         db.execute("""INSERT INTO applications 
         (post_id_key, applicant_id) 
         VALUES (?, ?)""", post_id, user_id)
+        db.execute("COMMIT")
 
         return redirect("/")
     else:
+        db.execute("BEGIN TRANSACTION")
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
         AND applicant_id = ?""", post_id, user_id)
+        db.execute("COMMIT")
         #change post button to interested
         return redirect("/")
    
@@ -542,7 +585,7 @@ def my_posts():
         WHERE post_id_key 
         IN (SELECT post_id 
         FROM posts 
-        WHERE owner_url_token = ?) ORDER BY post_id_key """,session["url_token"])
+        WHERE owner_url_token = ? AND applicant_id != ? ) ORDER BY post_id_key """,session["url_token"], session['user_id'])
         # if id's are similar then add the applicant
 
         for post in posts:
@@ -561,7 +604,6 @@ def notifications():
 
     # show user people interested in job_posts
     #users,posts,applications
-    #applicants = db.execute("SELECT * FROM posts JOIN users ON posts.owner_url_token = users.url_token JOIN applications ON applications.post_id_key = posts.post_id WHERE posts.owner_url_token = ?", session['url_token'])
     applicants = db.execute(""" 
     SELECT name, surname 
     FROM users 
@@ -574,8 +616,9 @@ def notifications():
     ON posts.owner_url_token = users.url_token
     JOIN applications
     ON applications.post_id_key = posts.post_id 
-    WHERE posts.owner_url_token = ?
-    )""",session['url_token'])
+    WHERE posts.owner_url_token = ? 
+    AND applicant_id != ?
+    )""",session['url_token'], session['user_id'])
     
     if applicants:
         return render_template("notifications.html", applicants = applicants)
