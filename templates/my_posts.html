@@ -5,51 +5,97 @@
 <h1><b>{{message}}</b></h1>
 
 {% for post in posts%}
-<!--photo starts here-->
-<br>
+<!--Most of HTML code was combined with chatGPT except (jinja)-->
+<div class="card shadow-sm" style= "max-width: 450px; border-radius: 0%; padding-top: 15px;">
 
-<div class="card mb-3 shadow-sm" style="max-width: 450px; border-radius: 0%; ">
-  <div class="card-body">
+    <div class="card-body">
 
-    <!-- Header: Pic, Name, Timestamp -->
-    <div class="d-flex align-items-center mb-3">
-      <div class="flex-shrink-0">
-        <a href="/profile_red/{{ session['url_token'] }}">
-          <img src="/get_img/{{ session['url_token'] }}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
-        </a>
-      </div>
-      <div class="ms-3">
-        <h6 class="mb-0 fw-bold">{{post.name}} {{post.surname}}</h6>
-        <small class="text-muted" style="font-size: 12px;">{{post.timestamp}}</small>
-      </div>
+        <!-- Post Owner -->
+        <div class="d-flex align-items-center mb-3">
+             
+          <a href="/profile_red/{{ session['url_token'] }}">
+            <img src="/get_img/{{ session['url_token'] }}"
+                 class="rounded-circle me-3"
+                 width="50"
+                 height="50"
+                 alt="Owner">
+          </a>
+
+            <div>
+                <div class="fw-semibold">
+                    {{post.name}} {{post.surname}}
+                </div>
+
+                <small class="text-muted">
+                    {{post.timestamp}}
+                </small>
+            </div>
+
+        </div>
+        <hr>
+
+        <!-- Post -->
+        <p class="mb-3">
+            {{post.content}}
+        </p>
+
+       {% if post.applicants %}
+        <!-- Applicants -->
+         <b><hr></b>
+        <button class="btn btn-outline-primary btn-sm"
+                data-bs-toggle="collapse"
+                data-bs-target="#applicants"  style="background-color: navy; color: white;">
+            Applicants {{ post.applicants | length}}
+        </button>
+        {% for applicant in post.applicants %}
+
+      
+        <div class="collapse mt-3" id="applicants">
+
+            <!-- Applicant -->
+            <div class="row align-items-center border-bottom py-2">
+<!--img-->
+                <div class="col-auto">
+
+                    <a href="/profile_red/{{ applicant.url_token }}">
+                    <img src="/get_img/{{ applicant.url_token }}"
+                         class="rounded-circle"
+                         width="40"
+                         height="40">
+                    </a>
+                </div>
+<!--img end here-->
+                <div class="col">
+                    <div class="fw-semibold">
+                         {{ applicant.name }} {{ applicant.surname }}
+                    </div>
+
+                    <small class="text-muted">
+                      {{ applicant.Skills }}
+                    </small>
+                </div>
+
+                <div class="col-auto d-flex gap-1">
+                    <form action = "/send/{{applicant.url_token}}" method = "get" >
+                    <button class="btn btn-primary btn-sm">Message</button>
+                    </form>
+                    <form action="#">
+                    <button class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </div>
+
+            </div>
+      {% endfor %}
+
+      {% else %}
+      <hr>
+      <b><div> No applicants </div></b>
+      {% endif %}
+        </div>
     </div>
-    <hr style="background-color: navy;">
+</div>
 
-    <!-- Body: Actual post content -->
-    <p class="card-text mb-3">{{post.content}}</p>
-    
-  <button  id = "applicants" style="background-color: navy;" class="btn btn-primary btn-sm w-100">Applicants</button>
-  <!--person-->
-  {% if post.applicants %}
- 
-  {% for applicant in post.applicants %}
-  <div>
-     {{applicant.name}} {{applicant.surname}}
-  </div>
-  {% endfor %}
+{% endfor %}
 
-  {% else %}
-  <div>
-   No applicants
-  </div>
-  {% endif %}
 
-{%endfor%}
-
- <!-- name, surname, img, message, delete
- show post with dropdown button 
- when clcked return all users who applied
- "include distance from lowest to highest"
- with option to message or delete
--->
 {% endblock %}

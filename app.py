@@ -111,12 +111,12 @@ def register():
            return render_template("register.html", messege = "Invalid coordinates.")
 
         try:
-            db.execute("BEGIN TRANSACTION")
+            #db.execute("BEGIN TRANSACTION")
             db.execute("""INSERT INTO users 
             (name, surname, email, hash,url_token, latitude, longitude) 
             VALUES (?,?,?,?,?,?,?)""",
                        name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
-            db.execute("COMMIT")
+            #db.execute("COMMIT")
 
             session.pop('temp_location', None)
             return render_template("login.html")
@@ -239,23 +239,23 @@ def pic():
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return render_template("edit_peofile.html", dict = dict_per, message3 = "error processing image")
+            return render_template("edit_profile.html", dict = dict_per, message3 = "error processing image")
 
         rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
         if rows:
-               db.execute("BEGIN TRANSACTION")
+               #db.execute("BEGIN TRANSACTION")
                db.execute("""UPDATE imgs 
                SET img = ?, mimetype = ? 
                WHERE user_url_token = ?""", blob_img_output,mimetype, session["url_token"])
-               db.execute("COMMIT")
+              # db.execute("COMMIT")
     # else insert
         else:
-            db.execute("BEGIN TRANSACTION")
+            #db.execute("BEGIN TRANSACTION")
             db.execute("""INSERT INTO imgs 
             (user_url_token,img,mimetype) 
             VALUES (?,?,?) """, session["url_token"], blob_img_output, mimetype)
-            db.execute("COMMIT")
+            #db.execute("COMMIT")
     return redirect("/profile")
 
 
@@ -365,19 +365,17 @@ def send(url_token):
         if message:
             time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             # tobe changed
-            db.execute("BEGIN TRANSACTION")
+           # db.execute("BEGIN TRANSACTION")
             db.execute(
                 """INSERT INTO messages 
                 (content, timestamp, sender_id, recipient_url_token) 
                 VALUES (?,?,?,?)""",
                 message, time_stamp, session["user_id"], url_token )
-            db.execute("COMMIT")
+           # db.execute("COMMIT")
         return redirect(url_for("send", url_token = url_token))
 
-    #Fetch the complete chronological chat history between these two users
-    #user_token_query = db.execute("SELECT url_token FROM users WHERE id = ?", session["user_id"])
+
     my_token = session['url_token']
-    #user_token_query[0]["url_token"]
 
     chat_history = db.execute(
         """
@@ -394,12 +392,8 @@ def send(url_token):
 
 @app.route("/receive")
 def receive():
-# get url token
-    #url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
-    #if not url:
-        #return redirect(url_for("login"))
+
     url_token = session["url_token"] 
-    #url[0]["url_token"]
 
     mess = db.execute(
         """
@@ -435,12 +429,12 @@ def post():
             timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             post_url_token = secrets.token_hex(16)
             # insert content in the db
-            db.execute("BEGIN TRANSACTION")
+           # db.execute("BEGIN TRANSACTION")
             db.execute("""
             INSERT INTO posts 
             (content,owner_url_token,timestamp) 
             VALUES (?,?,?)""", content, session["url_token"], timestamp)
-            db.execute("COMMIT")
+           # db.execute("COMMIT")
             return redirect("/")
 
 
@@ -502,10 +496,7 @@ def save_location():
 
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
-    dict_per = db.execute("""SELECT * FROM users 
-    WHERE id = ?""", session["user_id"])
-    dict_per = dict_per[0]
-    # retrieve user info from the database
+    
     if request.method == "POST":
         name =  request.form.get("name")
         surname = request.form.get("surname")
@@ -514,11 +505,13 @@ def edit_profile():
         skills =  request.form.get("skills")
         my_work = request.form.get("my_work")
         # check if all essential fields exist
+        # trim inputs
+        # ensure correct values
         if not name:
             return render_template("edit_profile.html", 
-            messege = "Must provide name",  name = name, surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
+            messege = "Must provide name",  name = " ", surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
         if not surname:
-             return render_template("edit_profile.html", messege = "Must provide surname", name = name,  surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
+             return render_template("edit_profile.html", messege = "Must provide surname", name = name,  surname = " ", email = email, bio = bio, Skills = skills, my_work = my_work)
         if not email:
             return render_template("edit_profile.html", messege = "Must provide email",name = name, surname = surname,  email = email, bio = bio, Skills = skills, my_work = my_work)
             # update user in the db
@@ -551,19 +544,19 @@ def apply():
     AND applicant_id = ?""", post_id, user_id)
     # change post button to uniterested
     if not rows:
-        db.execute("BEGIN TRANSACTION")
+       # db.execute("BEGIN TRANSACTION")
         db.execute("""INSERT INTO applications 
         (post_id_key, applicant_id) 
         VALUES (?, ?)""", post_id, user_id)
-        db.execute("COMMIT")
+        #db.execute("COMMIT")
 
         return redirect("/")
     else:
-        db.execute("BEGIN TRANSACTION")
+        #db.execute("BEGIN TRANSACTION")
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
         AND applicant_id = ?""", post_id, user_id)
-        db.execute("COMMIT")
+       # db.execute("COMMIT")
         #change post button to interested
         return redirect("/")
    
