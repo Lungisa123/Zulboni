@@ -622,20 +622,32 @@ def notifications():
         return render_template("notifications.html", message = "No Notifications")
 
 # remove user from applicants
-@app.route("/remove")
+@app.route("/remove", methods = ["POST"])
 def remove():
+    # token1 is the owner
+    #token 2 is the applicant
+    #3 is the post
+    token1 = request.form.get("token1")
+    if not token1:
+        return "NONE"
     url = request.form.get("url_token")
     id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
+    id = id[0]["id"]
     if not id:
-        return Nonsense
+        return "Nonsense"
     post_id = request.form.get("post_id")
     if not post_id:
-        return Nonsense
-    #db.execute("BEGIN TRANSACTION")
-    db.execute("""DELETE FROM applications 
-    WHERE post_id_key = ? 
-    AND applicant_id = ?""", post_id, id)
-       # db.execute("COMMIT")
+        return "Nonsense"
+    # ensure user has the right to remove applicant
+    if token1 == session["url_token"]
+        #db.execute("BEGIN TRANSACTION")
+        db.execute("""DELETE FROM applications 
+        WHERE post_id_key = ? 
+        AND applicant_id = ?""", post_id, id)
+        #db.execute("COMMIT")
+        return redirect("/my_posts")
+    else: 
+        return "ACCESS DENIED"
 
 
 
