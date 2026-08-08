@@ -577,6 +577,9 @@ def apply():
         db.execute("""INSERT INTO applications 
         (post_id_key, applicant_id) 
         VALUES (?, ?)""", post_id, user_id)
+        # increment
+        db.execute("UPDATE posts SET applications_count = applications_count + 1 WHERE post_id = ? ", post_id)
+        
         #db.execute("COMMIT")
 
         return redirect("/")
@@ -585,7 +588,9 @@ def apply():
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
         AND applicant_id = ?""", post_id, user_id)
-       # db.execute("COMMIT")
+        #decrement
+        db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
+       #db.execute("COMMIT")
         #change post button to interested
         return redirect("/")
    

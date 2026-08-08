@@ -41,6 +41,7 @@ CREATE TABLE posts(
     "max_km" INTEGER NOT NULL,
     "max_candidates" INTEGER NOT NULL,
     "timestamp" TEXT NOT NULL,
+    "applications_count" INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
 );
@@ -161,10 +162,20 @@ SELECT * FROM applications
         WHERE owner_url_token ='4759bada0de608ed623e7a5cf6e5bb2e' ) ORDER BY post_id_key
 
 -- show when max_cand not full
-
--- can get counts say if post.max_cand < count
+--(option1)
 -- solution : add new column on posts "Applicatios_count" in
 -- set the default to zero
 -- when ever thr is an application increment it
+-- else decrement if the user is no longer interested
 -- then restructure the querry and only select where max_cand < applications_count
 
+--(option2)
+-- select posts
+-- then select COUNT(*) and group by post_id in applications
+-- then loop through posts and the groups (O(n^2))
+-- if post id's are aqual
+-- then check condition 
+-- if max_cand >= count
+-- countinue i.e. skip the post and the send the updated list of dictionaries where condtions are met to jinja
+
+-- conclusion option1
