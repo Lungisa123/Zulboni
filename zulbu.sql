@@ -161,6 +161,10 @@ SELECT * FROM applications
         WHERE owner_url_token ='4759bada0de608ed623e7a5cf6e5bb2e' ) ORDER BY post_id_key
 
 -- show when max_cand not full
-SELECT COUNT(post_id_key) FROM applications GROUP BY post_id_key;
 
 -- can get counts say if post.max_cand < count
+-- solution : add new column on posts "Applicatios_count" in
+-- set the default to zero
+-- when ever thr is an application increment it
+-- then restructure the querry and only select where max_cand < applications_count
+

@@ -47,9 +47,7 @@ def index():
     ON applications.post_id_key = posts.post_id
     AND applications.applicant_id = ?  
     ORDER BY posts.timestamp DESC""", session["user_id"])
-    # loop through post if post_id key = post_id 
-    # if max_cand >= count
-    # continue
+  
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
