@@ -45,7 +45,8 @@ def index():
     ON posts.owner_url_token = users.url_token 
     LEFT JOIN applications
     ON applications.post_id_key = posts.post_id
-    AND applications.applicant_id = ?  
+    AND applications.applicant_id = ? 
+    WHERE applications_count < max_candidates
     ORDER BY posts.timestamp DESC""", session["user_id"])
   
     return render_template("index.html", posts = posts)
@@ -577,7 +578,7 @@ def apply():
         db.execute("""INSERT INTO applications 
         (post_id_key, applicant_id) 
         VALUES (?, ?)""", post_id, user_id)
-        # increment
+        # increment application count
         db.execute("UPDATE posts SET applications_count = applications_count + 1 WHERE post_id = ? ", post_id)
         
         #db.execute("COMMIT")
@@ -588,7 +589,7 @@ def apply():
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
         AND applicant_id = ?""", post_id, user_id)
-        #decrement
+        #decrement application count
         db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
        #db.execute("COMMIT")
         #change post button to interested
