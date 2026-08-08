@@ -49,7 +49,6 @@
         </button>
         {% for applicant in post.applicants %}
 
-      
         <div class="collapse mt-3" id="applicants">
 
             <!-- Applicant -->
@@ -80,7 +79,7 @@
                     <button class="btn btn-primary btn-sm">Message</button>
                     </form>
                     <form action="/remove" method="post">
-                        <input type="text" name = 'url_token' hidden value="{{ applicant.url_token }}">
+                        <input type="text" name = 'token2' hidden value="{{ applicant.url_token }}">
                         <input type="text" name="post_id" hidden value="{{ post.post_id }}">
                         <input type="text" name = "token1" hidden value="{{ session['url_token'] }}">
  
@@ -100,6 +99,5 @@
 </div>
 
 {% endfor %}
-
 
 {% endblock %}

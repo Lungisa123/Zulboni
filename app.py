@@ -115,7 +115,7 @@ def register():
             db.execute("""INSERT INTO users 
             (name, surname, email, hash,url_token, latitude, longitude) 
             VALUES (?,?,?,?,?,?,?)""",
-                       name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
+                    name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
             #db.execute("COMMIT")
 
             session.pop('temp_location', None)
@@ -405,9 +405,9 @@ def receive():
     )
 
     if mess:
-        return render_template("messages.html", content=mess)
+        return render_template("messages.html", content = mess)
     else:
-        return render_template("messages.html", content="None")
+        return render_template("messages.html", content = "None" )
 
 # post
 # post jobs public.. and show them in the index page where other users can see
@@ -416,26 +416,58 @@ def post():
     if request.method == 'POST':
         # get content from the form
         content = request.form.get("content_value")
+        title  = request.form.get("title")
+        max_candidates = request.form.get("max_applicants")
+        max_km = request.form.get("max_km")
+
+    # check if title valid
+        if not title or title.strip() == "":
+            return render_template("post.html", messege = "Missing  Title")
+
         # esure content exist and is not empty spaces
         tmp_strip = content.strip()
         if tmp_strip == "":
             return render_template("post.html", messege = "Write something")
-        if len(content) < 9:
-             return render_template("post.html", messege = "Write something tangible")
+
         if len(tmp_strip) > 1000:
             return render_template("post.html", messege = "Could not post, content exceeded limits")
 
-        else:
-            timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            post_url_token = secrets.token_hex(16)
-            # insert content in the db
+        # number of candidates allowed
+        # if no input set dafault else if > 30 set to default
+        if not max_candidates:
+            max_candidates = 15
+
+        # ensure max_cand is a integer
+        try:
+            max_candidates = int(max_candidates)
+        except ValueError:
+                return render_template("post.html", messege = " n must be an Integer")
+        
+        if max_candidates > 30 or max_candidates < 1:
+            max_candidates = 15
+
+        # people within km
+        # if no input or km < 1 or km > 30 set to default 
+        if not max_km:
+            max_km = 5
+        try:
+            max_km = int(max_km)
+        except ValueError:
+            return render_template("post.html", messege = " x KM must be an Integer")
+
+        if max_km < 1 or max_km > 30:
+            max_km = 5
+
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        post_url_token = secrets.token_hex(16)
+           # insert content in the db
            # db.execute("BEGIN TRANSACTION")
-            db.execute("""
+        db.execute("""
             INSERT INTO posts 
-            (content,owner_url_token,timestamp) 
-            VALUES (?,?,?)""", content, session["url_token"], timestamp)
+            (title,content,owner_url_token,timestamp, max_km, max_candidates) 
+            VALUES (?, ?, ?, ?, ?, ?)""", title, content, session["url_token"], timestamp, max_km, max_candidates)
            # db.execute("COMMIT")
-            return redirect("/")
+        return redirect("/")
 
 
     return render_template("post.html")
@@ -446,9 +478,6 @@ def post():
 @app.route("/chats")
 def chats():
 # get recipient url_token
-    #url = db.execute("SELECT url_token FROM users WHERE id = ?",session["user_id"] )
-    #if not url:
-       #return redirect(url_for("login"))
     url_token = session['url_token']
 # should show show people name, surname pic maybe
     people = db.execute("""
@@ -456,8 +485,8 @@ def chats():
     MAX(timestamp) AS latest_message_timestamp
     FROM messages
     JOIN users 
-    ON (sender_id = ? AND recipient_url_token = url_token)
-    OR (recipient_url_token = ? AND sender_id = users.id)
+        ON (sender_id = ? AND recipient_url_token = url_token)
+        OR (recipient_url_token = ? AND sender_id = users.id)
     GROUP BY users.id, name, surname, url_token
     ORDER BY latest_message_timestamp DESC""", session["user_id"], url_token)
 
@@ -523,7 +552,6 @@ def edit_profile():
             WHERE id = ?""",name, surname,email, bio, skills, my_work, session["user_id"])
             #db.execute("COMMIT")
 
-            
             # redirect user to main profile
             return redirect("/profile")
         except ValueError:
@@ -625,21 +653,23 @@ def notifications():
 @app.route("/remove", methods = ["POST"])
 def remove():
     # token1 is the owner
-    #token 2 is the applicant
+    # token 2 is the applicant
     #3 is the post
     token1 = request.form.get("token1")
-    if not token1:
-        return "NONE"
-    url = request.form.get("url_token")
+    post_id = request.form.get("post_id")
+    url = request.form.get("token2")
+    
+    if not url:
+        return "Something went Wrong"
+
     id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
     id = id[0]["id"]
-    if not id:
-        return "Nonsense"
-    post_id = request.form.get("post_id")
-    if not post_id:
-        return "Nonsense"
+
+    if not id or not token1 or not post_id:
+        return "NONSENSE"
+
     # ensure user has the right to remove applicant
-    if token1 == session["url_token"]
+    if token1 == session["url_token"]:
         #db.execute("BEGIN TRANSACTION")
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
@@ -648,7 +678,6 @@ def remove():
         return redirect("/my_posts")
     else: 
         return "ACCESS DENIED"
-
 
 
 # ensure debug mode is on to get instant updates  kindly 

@@ -3,24 +3,35 @@
 {% block main %}
 <h2>Post a Job</h2>
 <!--tobe edited-->
+<div>
 <form action = "/post" method = "post">
-   <textarea name = "content_value" autofocus placeholder = "Type here"></textarea>
+  <div>
+    <div>
+    Title
+    </div>
+  <input name="title" type="text" placeholder =" e.g. Gardner NEEDED" autocapitalize = "on" autofocus>
+  </div>
+    <div>
+   Description
+   </div>
+   <textarea name = "content_value" cols="40" rows="10" placeholder = "Description e.g. When is the job needed? budget? Location?"></textarea>
+   <div>
+    <div>
+      Stop accepting offer after n applicants (default n = 15) (optional)
+    </div>
+   <input type = 'number' min = "1" max = "30" name = "max_applicants" placeholder="n" >
+   </div>
+   <div>
+   people within x km (default x = 5 (km)) (optional)
+   </div>
+   <input type = "number" min = "1" max = "30" name = "max_km" placeholder=" x ">
+   <hr>
+   <div>
    <button   style= "background-color: navy; color:white;" class= "btn btn-outline-primary ms-1" type = "submit">Post</button>
+   </div>
 </form>
+</div>
 <!-- Max Numnber of applicants allowed , only show people within certain KM-->
 
   <div class = "error">{{messege}}</div>
 {% endblock %}
-
-<!--
-#to be added#
-
-BUDGET
-Number of workers needed
-Location (owner ot the post)
-WORKERS within (e.g. 2km)
-When is the job needed
-Nummber (to stop accepting offers)
-uploading photos (optional)
-
--->
