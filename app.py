@@ -321,7 +321,8 @@ def search():
             LEFT JOIN applications
             ON applications.post_id_key = posts.post_id
             AND applications.applicant_id = ?  
-            WHERE posts.content LIKE    ?
+            WHERE applications_count < max_candidates
+            AND  posts.content LIKE    ?
             ORDER BY posts.timestamp DESC""", 
             session["user_id"], "%" + search + "%")
 
