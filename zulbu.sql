@@ -159,3 +159,8 @@ SELECT * FROM applications
         IN (SELECT post_id 
         FROM posts 
         WHERE owner_url_token ='4759bada0de608ed623e7a5cf6e5bb2e' ) ORDER BY post_id_key
+
+-- show when max_cand not full
+SELECT COUNT(post_id_key) FROM applications GROUP BY post_id_key;
+
+-- can get counts say if post.max_cand < count

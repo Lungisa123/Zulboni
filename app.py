@@ -47,6 +47,9 @@ def index():
     ON applications.post_id_key = posts.post_id
     AND applications.applicant_id = ?  
     ORDER BY posts.timestamp DESC""", session["user_id"])
+    # loop through post if post_id key = post_id 
+    # if max_cand >= count
+    # continue
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
@@ -115,7 +118,7 @@ def register():
             db.execute("""INSERT INTO users 
             (name, surname, email, hash,url_token, latitude, longitude) 
             VALUES (?,?,?,?,?,?,?)""",
-                    name, surname,email, generate_password_hash(password),url_token,lat_float,lng_float)
+                    name.capitalize(), surname.capitalize(),email, generate_password_hash(password),url_token,lat_float,lng_float)
             #db.execute("COMMIT")
 
             session.pop('temp_location', None)
@@ -465,7 +468,7 @@ def post():
         db.execute("""
             INSERT INTO posts 
             (title,content,owner_url_token,timestamp, max_km, max_candidates) 
-            VALUES (?, ?, ?, ?, ?, ?)""", title, content, session["url_token"], timestamp, max_km, max_candidates)
+            VALUES (?, ?, ?, ?, ?, ?)""", title.upper(), content.capitalize(), session["url_token"], timestamp, max_km, max_candidates)
            # db.execute("COMMIT")
         return redirect("/")
 
@@ -549,7 +552,7 @@ def edit_profile():
             db.execute("""
             UPDATE  users  
             SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? 
-            WHERE id = ?""",name, surname,email, bio, skills, my_work, session["user_id"])
+            WHERE id = ?""",name.capitalize(), surname.capitalize(), email, bio, skills, my_work, session["user_id"])
             #db.execute("COMMIT")
 
             # redirect user to main profile
