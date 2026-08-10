@@ -49,11 +49,11 @@ def index():
     WHERE applications_count < max_candidates
     ORDER BY posts.timestamp DESC""", session["user_id"])
 
-   postee = db.execute("""
-   SELECT * FROM(
-   SELECT *,
-   6371.0 * 2.0 * ASIN(
-   SQRT(
+    postee = db.execute("""
+    SELECT * FROM(
+    SELECT *,
+    6371.0 * 2.0 * ASIN(
+    SQRT(
         POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
         +
         COS(RADIANS(?))
@@ -63,10 +63,11 @@ def index():
     ) AS distance
     FROM users
     JOIN posts
-     ON posts.owner_url_token = users.url_token)
+    ON posts.owner_url_token = users.url_token
     LEFT JOIN applications
     ON applications.post_id_key = posts.post_id
     AND applications.applicant_id = ? 
+    ORDER BY posts.timestamp DESC)
     WHERE distance < max_km
     AND applications_count < max_candidates
     ;""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
