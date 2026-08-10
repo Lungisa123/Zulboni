@@ -181,6 +181,9 @@ SELECT * FROM applications
 -- conclusion option1
 
 -- harvesine formula as 
+db.execute("""
+SELECT * FROM(
+SELECT *
 6371.0 * 2.0 * ASIN(
     SQRT(
         POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
@@ -190,19 +193,24 @@ SELECT * FROM applications
         * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
     )
 ) AS distance
-
+FROM users
+JOIN posts ON posts.owner_url_token = users.url_token)
+WHERE distance < max_km;"""
+)
 -31.6024793776824|
 28.7974622575107
 
-SELECT name,
+SELECT * FROM (
+SELECT *,
 6371.0 * 2.0 * ASIN(
     SQRT(
-        POWER( SIN(RADIANS(latitude - -31.6024793776824) / 2.0), 2)
+        POWER( SIN(RADIANS(latitude - (-31.6024793776824)) / 2.0), 2)
         +
         COS(RADIANS(-31.6024793776824))
         * COS(RADIANS(latitude))
         * POWER( SIN(RADIANS(longitude - 28.79746225575107  ) / 2.0), 2)
     )
 ) AS distance
-FROM users;
-JOIN posts ON user
+FROM users
+JOIN posts ON posts.owner_url_token = users.url_token)
+WHERE distance < max_km;

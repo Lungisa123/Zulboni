@@ -48,8 +48,30 @@ def index():
     AND applications.applicant_id = ? 
     WHERE applications_count < max_candidates
     ORDER BY posts.timestamp DESC""", session["user_id"])
+
+   postee = db.execute("""
+   SELECT * FROM(
+   SELECT *,
+   6371.0 * 2.0 * ASIN(
+   SQRT(
+        POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
+        +
+        COS(RADIANS(?))
+        * COS(RADIANS(latitude))
+        * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
+    )
+    ) AS distance
+    FROM users
+    JOIN posts
+     ON posts.owner_url_token = users.url_token)
+    LEFT JOIN applications
+    ON applications.post_id_key = posts.post_id
+    AND applications.applicant_id = ? 
+    WHERE distance < max_km
+    AND applications_count < max_candidates
+    ;""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
   
-    return render_template("index.html", posts = posts)
+    return render_template("index.html", posts = postee)
 
 @app.route("/register", methods=["GET", "POST"])
 @limiter.limit("5 per hour")
