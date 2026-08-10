@@ -181,7 +181,7 @@ SELECT * FROM applications
 -- conclusion option1
 
 -- harvesine formula as 
-db.execute("""
+
 SELECT * FROM(
 SELECT *
 6371.0 * 2.0 * ASIN(
@@ -193,13 +193,13 @@ SELECT *
         * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
     )
 ) AS distance
-FROM users
-JOIN posts ON posts.owner_url_token = users.url_token)
-WHERE distance < max_km;"""
-)
--31.6024793776824|
-28.7974622575107
+FROM users)
+WHERE distance < max_km;
 
+
+
+-- edited query begins here
+"""
 SELECT * FROM (
 SELECT *,
 6371.0 * 2.0 * ASIN(
@@ -212,5 +212,11 @@ SELECT *,
     )
 ) AS distance
 FROM users
-JOIN posts ON posts.owner_url_token = users.url_token)
-WHERE distance < max_km;
+WHERE distance < max_km AS n
+JOIN posts
+ON posts.owner_url_token = n.url_token
+LEFT JOIN applications
+ON applications.post_id_key = posts.post_id
+AND applications.applicant_id = ?
+WHERE applications_count < max_candidates """, session["latitude"], session["latitude"], session["longitude"], session['user_id']
+-- edited query ends here
