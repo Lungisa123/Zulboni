@@ -179,3 +179,30 @@ SELECT * FROM applications
 -- countinue i.e. skip the post and the send the updated list of dictionaries where condtions are met to jinja
 
 -- conclusion option1
+
+-- harvesine formula as 
+6371.0 * 2.0 * ASIN(
+    SQRT(
+        POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
+        +
+        COS(RADIANS(?))
+        * COS(RADIANS(latitude))
+        * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
+    )
+) AS distance
+
+-31.6024793776824|
+28.7974622575107
+
+SELECT name,
+6371.0 * 2.0 * ASIN(
+    SQRT(
+        POWER( SIN(RADIANS(latitude - -31.6024793776824) / 2.0), 2)
+        +
+        COS(RADIANS(-31.6024793776824))
+        * COS(RADIANS(latitude))
+        * POWER( SIN(RADIANS(longitude - 28.79746225575107  ) / 2.0), 2)
+    )
+) AS distance
+FROM users;
+JOIN posts ON user

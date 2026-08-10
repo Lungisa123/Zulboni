@@ -162,6 +162,11 @@ def login():
         # remember the user url_token
         session["url_token"] = rows[0]["url_token"]
 
+        #remember latitude and longitude
+
+        session['latitude'] = rows[0]["latitude"]
+        session['longitude'] = rows[0]["longitude"]
+
         # Redirect user to home page
         return redirect("/")
     else:
@@ -300,9 +305,9 @@ def search():
             OR surname LIKE ? 
             ""","%" + search + "%","%" + search + "%" )
             # find the person doing the seach first
-            target_dict = db.execute("SELECT latitude, longitude FROM users WHERE id = ?", session["user_id"])
-            searcher_lat = float(target_dict[0]["latitude"])
-            searcher_lng = float(target_dict[0]["longitude"])
+            searcher_lat = session['latitude']
+            searcher_lng = session['longitude'] 
+  
 
             for person in dict_people:
                 # skip the person logged in
