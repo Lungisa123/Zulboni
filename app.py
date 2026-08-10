@@ -300,7 +300,7 @@ def search():
             OR surname LIKE ? 
             ""","%" + search + "%","%" + search + "%" )
             # find the person doing the seach first
-            target_dict = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
+            target_dict = db.execute("SELECT latitude, longitude FROM users WHERE id = ?", session["user_id"])
             searcher_lat = float(target_dict[0]["latitude"])
             searcher_lng = float(target_dict[0]["longitude"])
 
