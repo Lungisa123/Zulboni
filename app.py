@@ -40,17 +40,42 @@ def after_request(response):
 @login_required
 def index():
     # shows owner, timestamp, posts
-    posts = db.execute("""SELECT * FROM posts 
-    JOIN users
-    ON posts.owner_url_token = users.url_token 
-    LEFT JOIN applications
-    ON applications.post_id_key = posts.post_id
-    AND applications.applicant_id = ? 
-    WHERE applications_count < max_candidates
-    ORDER BY posts.timestamp DESC""", session["user_id"])
+    #posts = db.execute("""SELECT * FROM posts 
+    #JOIN users
+    #ON posts.owner_url_token = users.url_token 
+    #LEFT JOIN applications
+    #ON applications.post_id_key = posts.post_id
+    #AND applications.applicant_id = ? 
+    #WHERE applications_count < max_candidates
+    #ORDER BY posts.timestamp DESC""", session["user_id"])
 
-    postee = db.execute("""
-    SELECT * FROM(
+    #postee = db.execute("""
+    #SELECT * FROM(
+    #SELECT *,
+    #6371.0 * 2.0 * ASIN(
+    #SQRT(
+    #    POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
+    #    +
+     #   COS(RADIANS(?))
+     #   * COS(RADIANS(latitude))
+     #   * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
+   # )
+   # ) AS distance
+   # FROM users
+   # JOIN posts
+   # ON posts.owner_url_token = users.url_token
+   # LEFT JOIN applications
+   # ON applications.post_id_key = posts.post_id
+   # AND applications.applicant_id = ? 
+   # ORDER BY posts.timestamp DESC)
+   # WHERE distance < max_km
+  #  AND applications_count < max_candidates
+   # ;""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
+   
+    postee = db.execute( """
+    SELECT * FROM
+    (
+    SELECT * FROM (
     SELECT *,
     6371.0 * 2.0 * ASIN(
     SQRT(
@@ -58,19 +83,20 @@ def index():
         +
         COS(RADIANS(?))
         * COS(RADIANS(latitude))
-        * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
+        * POWER( SIN(RADIANS(longitude - ?  ) / 2.0), 2)
     )
     ) AS distance
-    FROM users
+    FROM users ) AS n
+    WHERE distance < max_km
+    
     JOIN posts
-    ON posts.owner_url_token = users.url_token
+    ON posts.owner_url_token = n.url_token
     LEFT JOIN applications
     ON applications.post_id_key = posts.post_id
-    AND applications.applicant_id = ? 
-    ORDER BY posts.timestamp DESC)
-    WHERE distance < max_km
-    AND applications_count < max_candidates
-    ;""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
+    AND applications.applicant_id = ?
+    WHERE applications_count < max_candidates 
+    ORDER BY  timestamp DESC)""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
+
   
     return render_template("index.html", posts = postee)
 

@@ -204,11 +204,11 @@ SELECT * FROM (
 SELECT *,
 6371.0 * 2.0 * ASIN(
     SQRT(
-        POWER( SIN(RADIANS(latitude - (-31.6024793776824)) / 2.0), 2)
+        POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
         +
-        COS(RADIANS(-31.6024793776824))
+        COS(RADIANS(?))
         * COS(RADIANS(latitude))
-        * POWER( SIN(RADIANS(longitude - 28.79746225575107  ) / 2.0), 2)
+        * POWER( SIN(RADIANS(longitude - ?  ) / 2.0), 2)
     )
 ) AS distance
 FROM users
@@ -218,5 +218,6 @@ ON posts.owner_url_token = n.url_token
 LEFT JOIN applications
 ON applications.post_id_key = posts.post_id
 AND applications.applicant_id = ?
-WHERE applications_count < max_candidates """, session["latitude"], session["latitude"], session["longitude"], session['user_id']
+WHERE applications_count < max_candidates 
+ORDER BY  timestamp DESC""", session["latitude"], session["latitude"], session["longitude"], session['user_id']
 -- edited query ends here
