@@ -10,7 +10,7 @@
   <div class="container mt-5">
     <div class="card p-4 mx-auto" style="max-width:400px;">
         <form action = "/login" method="post">
-            <input class="form-control mb-3" name="email" type="email" placeholder="Email" value="{{email if email else ''}}">
+            <input autofocus class="form-control mb-3" name="email" type="email" placeholder="Email" value="{{email if email else ''}}">
             <input class="form-control mb-3" name = "password" type="password" placeholder="Password">
             <h6> <a href = "#">Forgot password?</a></h6>
             <button  style="background-color: navy;" type = "submit" class="btn btn-primary w-100">Log In</button>

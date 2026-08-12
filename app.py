@@ -560,7 +560,6 @@ def edit_profile():
     if request.method == "POST":
         name =  request.form.get("name")
         surname = request.form.get("surname")
-        email = request.form.get("email")
         bio = request.form.get("bio")
         skills =  request.form.get("skills")
         my_work = request.form.get("my_work")
@@ -572,15 +571,14 @@ def edit_profile():
             messege = "Must provide name",  name = " ", surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
         if not surname:
              return render_template("edit_profile.html", messege = "Must provide surname", name = name,  surname = " ", email = email, bio = bio, Skills = skills, my_work = my_work)
-        if not email:
-            return render_template("edit_profile.html", messege = "Must provide email",name = name, surname = surname,  email = email, bio = bio, Skills = skills, my_work = my_work)
+        
             # update user in the db
         try:
             #db.execute("BEGIN TRANSACTION")
             db.execute("""
             UPDATE  users  
-            SET name = ?, surname = ?, email = ?, bio = ?, skills = ?, my_work = ? 
-            WHERE id = ?""",name.capitalize(), surname.capitalize(), email, bio, skills, my_work, session["user_id"])
+            SET name = ?, surname = ?, bio = ?, skills = ?, my_work = ? 
+            WHERE id = ?""",name.capitalize(), surname.capitalize(), bio, skills, my_work, session["user_id"])
             #db.execute("COMMIT")
 
             # redirect user to main profile

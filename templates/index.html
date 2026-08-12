@@ -19,12 +19,12 @@
       <div class="ms-3">
         <h6 class="mb-0 fw-bold">{{post.name}} {{post.surname}}</h6>
         <small class="text-muted" style="font-size: 12px;">{{post.timestamp}}</small>
+        <small>     {{post.distance | round(1)}}  KM</small>
       </div>
     </div>
     <hr style="background-color: navy;">
-    <h3><b>{{post.title}}</b></h3>
+    <h4><b>{{post.title}}</b></h4>
     <!-- Body: Actual post content -->
-     {{post.distance}}
     <p class="card-text mb-3">{{post.content}}</p>
 
     <!-- Footer: Button -->

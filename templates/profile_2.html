@@ -45,7 +45,7 @@
 
             <h5 class="my-3">{{person[0].name}}  {{person[0].surname}}</h5>
            <!-- <p class="text-muted mb-1">Full Stack Developer</p>-->
-            <p class="text-muted mb-4">{{ person[0].Skills }}</p>
+            <p class="text-muted mb-4">{{ person[0].Skills if person[0].Skills else ''}}</p>
 
             <div class="d-flex justify-content-center mb-2">
               <form action = "/send/{{person[0].url_token}}" method = "get" >
@@ -88,7 +88,7 @@
                 <p class="mb-0">Bio</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0">{{person[0].bio}}</p>
+                <p class="text-muted mb-0">{{person[0].bio if person[0].bio else ''}}</p>
               </div>
             </div>
 
@@ -99,7 +99,7 @@
                 <p class="mb-0">Skills</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0">{{ person[0].Skills }}</p>
+                <p class="text-muted mb-0">{{ person[0].Skills if person[0].Skills else ''}}</p>
               </div>
             </div>
 
@@ -110,7 +110,7 @@
                 <p class="mb-0">My work</p>
               </div>
               <div class="col-sm-9">
-                <p class="text-muted mb-0">{{person[0].work}}</p>
+                <p class="text-muted mb-0">{{person[0].work if person[0].work else ''}}</p>
               </div>
             </div>
 
