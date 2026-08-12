@@ -49,56 +49,30 @@ def index():
     #WHERE applications_count < max_candidates
     #ORDER BY posts.timestamp DESC""", session["user_id"])
 
-    #postee = db.execute("""
-    #SELECT * FROM(
-    #SELECT *,
-    #6371.0 * 2.0 * ASIN(
-    #SQRT(
-    #    POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
-    #    +
-     #   COS(RADIANS(?))
-     #   * COS(RADIANS(latitude))
-     #   * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
-   # )
-   # ) AS distance
-   # FROM users
-   # JOIN posts
-   # ON posts.owner_url_token = users.url_token
-   # LEFT JOIN applications
-   # ON applications.post_id_key = posts.post_id
-   # AND applications.applicant_id = ? 
-   # ORDER BY posts.timestamp DESC)
-   # WHERE distance < max_km
-  #  AND applications_count < max_candidates
-   # ;""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
-   
-    postee = db.execute( """
-    SELECT * FROM
-    (
-    SELECT * FROM (
+    posts = db.execute("""
+    SELECT * FROM(
     SELECT *,
     6371.0 * 2.0 * ASIN(
     SQRT(
         POWER( SIN(RADIANS(latitude - ?) / 2.0), 2)
         +
-        COS(RADIANS(?))
-        * COS(RADIANS(latitude))
-        * POWER( SIN(RADIANS(longitude - ?  ) / 2.0), 2)
+       COS(RADIANS(?))
+       * COS(RADIANS(latitude))
+       * POWER( SIN(RADIANS(longitude - ?) / 2.0), 2)
     )
-    ) AS distance
-    FROM users ) AS n
-    WHERE distance < max_km
-    
-    JOIN posts
-    ON posts.owner_url_token = n.url_token
-    LEFT JOIN applications
-    ON applications.post_id_key = posts.post_id
-    AND applications.applicant_id = ?
-    WHERE applications_count < max_candidates 
-    ORDER BY  timestamp DESC)""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
-
+   ) AS distance
+   FROM users
+   JOIN posts
+   ON posts.owner_url_token = users.url_token
+   LEFT JOIN applications
+   ON applications.post_id_key = posts.post_id
+   AND applications.applicant_id = ? )
+   WHERE distance < max_km
+   AND applications_count < max_candidates
+   ORDER BY timestamp DESC""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
+   
   
-    return render_template("index.html", posts = postee)
+    return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
 @limiter.limit("5 per hour")
@@ -577,8 +551,8 @@ def save_location():
         'lng': longitude
     }
     
-    # Return HTTP 200 OK so the frontend script undisables the button
-    #return jsonify({"message": "Location saved to session"}), 200
+   # Return HTTP 200 OK so the frontend script undisables the button
+    return jsonify({"message": "Location saved to session"}), 200
 
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
@@ -736,6 +710,8 @@ def remove():
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
         AND applicant_id = ?""", post_id, id)
+        db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
+
         #db.execute("COMMIT")
         return redirect("/my_posts")
     else: 
