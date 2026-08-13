@@ -18,10 +18,11 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 # tobe edited with @app.errorhandler
-# Limit to 6 Megabytes
-# stop bot submissions
-limiter = Limiter(key_func = get_remote_address, app=app)
 
+# stop bot submissions by limiting to 5 account creations per hour
+limiter = Limiter(key_func = get_remote_address, app = app)
+
+# Limit file upload to 6 Megabytes
 
 app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
@@ -39,16 +40,6 @@ def after_request(response):
 @app.route("/")
 @login_required
 def index():
-    # shows owner, timestamp, posts
-    #posts = db.execute("""SELECT * FROM posts 
-    #JOIN users
-    #ON posts.owner_url_token = users.url_token 
-    #LEFT JOIN applications
-    #ON applications.post_id_key = posts.post_id
-    #AND applications.applicant_id = ? 
-    #WHERE applications_count < max_candidates
-    #ORDER BY posts.timestamp DESC""", session["user_id"])
-
     posts = db.execute("""
     SELECT * FROM(
     SELECT *,
