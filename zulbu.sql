@@ -221,3 +221,10 @@ AND applications.applicant_id = ?
 WHERE applications_count < max_candidates 
 ORDER BY  timestamp DESC""", session["latitude"], session["latitude"], session["longitude"], session['user_id']
 -- edited query ends here
+
+
+CREATE TABLE distance(
+    "user_id" INTEGER NOT NULL UNIQUE,
+    "distance" REAL NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+)
