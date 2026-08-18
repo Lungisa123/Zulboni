@@ -300,7 +300,7 @@ def img_re(url_token):
 def pr2(url_token):
     person = db.execute("SELECT * FROM users WHERE url_token = ?", url_token)
     if not person:
-        return "User Not Found"
+        return redirect("/")
 
     if person:
         return render_template("profile_2.html", person = person)
@@ -378,7 +378,7 @@ def send(url_token):
 
     receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
     if not receiver_data:
-        return "Not Found", 404
+        return redirect("/")
     rec_numeric_id = receiver_data[0]["id"]
     receiver = receiver_data[0]
 
