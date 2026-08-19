@@ -8,18 +8,18 @@
   <!--Shows a log of people you chatted with-->
 {%if people%}
 {% for person in people %}
-<table>
-  <th>
+<table style="margin: 10px; border: 2px solid black; border-radius: 20px;" >
+  <th  style="padding: 10px;" >
   <div>
   <a href="/profile_red/{{person.url_token}}">
     <img src="/get_img/{{person.url_token}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
   </a>
   </div>
-  </th>
+  </th> 
 
-  <th>
+  <th style="padding: 10px; vertical-align: top; ">
     <div>
-     <a href="/send/{{person.url_token}}">
+     <a href="/send/{{person.url_token}}" style="height: 50px; display: block; text-decoration: none;">
      <h4>{{person.name}} {{person.surname}}</h4>
      </a>
      </div>
