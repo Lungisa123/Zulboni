@@ -130,7 +130,7 @@ def register():
             db.execute("""INSERT INTO users 
             (name, surname, email, hash,url_token, latitude, longitude) 
             VALUES (?,?,?,?,?,?,?)""",
-                    name.capitalize(), surname.capitalize(),email, generate_password_hash(password),url_token,lat_float,lng_float)
+                    name.capitalize(), surname.capitalize(),email.lower(), generate_password_hash(password),url_token,lat_float,lng_float)
             #db.execute("COMMIT")
 
             session.pop('temp_location', None)
@@ -161,7 +161,7 @@ def login():
 
         # Query database for username
         rows = db.execute(
-            "SELECT * FROM users WHERE email = ?", request.form.get("email")
+            "SELECT * FROM users WHERE email = ?", request.form.get("email").lower()
         )
 
         # Ensure username exists and password is correct
