@@ -10,7 +10,7 @@ from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect,
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from helpers import login_required,haversine
+from helpers import login_required, haversine
 
 app = Flask(__name__)
 
@@ -432,7 +432,7 @@ def receive():
 
 # post
 # post jobs public.. and show them in the index page where other users can see
-@app.route("", methods = ["GET","POST"])
+@app.route("/post", methods = ["GET","POST"])
 def post():
     if request.method == 'POST':
         # get content from the form

@@ -12,7 +12,7 @@
         <form action = "/login" method="post">
             <input autofocus class="form-control mb-3" name="email" type="email" placeholder="Email" value="{{email if email else ''}}">
             <input class="form-control mb-3" name = "password" type="password" placeholder="Password">
-            <h6> <a href = "#">Forgot password?</a></h6>
+            <h6> <a style="color: black; text-align: right; text-decoration: none;" href = "#">Forgot password?</a></h6>
             <button  style="background-color: navy;" type = "submit" class="btn btn-primary w-100">Log In</button>
         </form>
          <div class = "error">{{messege}}</div>
