@@ -45,10 +45,10 @@
 <!--person -->
 {%if 'latitude' in user and 'applicant_id' not in user%}
 <div class="container" style="padding-top: 15px;">
-<section class = "searchp" class="w-100 px-4 py-5" >
+<section class = "searchp"  >
   <div class="row d-flex justify-content-center">
     <div class="col col-md-9 col-lg-7 col-xl-6">
-      <div class="card" style="max-width: 440px; max-height: 180px; border-radius: 1px;">
+      <div class="card mx-auto" style="max-width: 449px; max-height: 180px; border-radius: 1px;">
         <div class="card-body p-3">
           <div class="d-flex">
 
@@ -73,7 +73,7 @@
               <div class="d-flex pt-1">
 
                 <form action = "/send/{{user.url_token}}" method = "get" >
-                <button style="background-color: black;" type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-outline-primary me-1 flex-grow-1">Message</button>
+                <button style="background-color: black;" type="submit" class="btn btn-outline-primary me-1 flex-grow-1">Message</button>
                 </form>
                 
               </div>
