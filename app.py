@@ -433,7 +433,7 @@ def receive():
 
 # post
 # post jobs public.. and show them in the index page where other users can see
-@app.route("/post", methods = ["GET","POST"])
+@app.route("", methods = ["GET","POST"])
 def post():
     if request.method == 'POST':
         # get content from the form
