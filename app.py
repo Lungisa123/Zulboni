@@ -26,7 +26,7 @@ limiter = Limiter(key_func = get_remote_address, app = app)
 app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
 
-db = SQL("sqlite:///zulbo.db")
+db = SQL("sqlite:///zulboni.db")
 
 @app.after_request
 def after_request(response):
