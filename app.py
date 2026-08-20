@@ -17,9 +17,8 @@ app = Flask(__name__)
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
-# tobe edited with @app.errorhandler
 
-# stop bot submissions by limiting to 5 account creations per hour
+#  limit account creations to 5 per hour to prevent abuse
 limiter = Limiter(key_func = get_remote_address, app = app)
 
 # Limit file upload to 6 Megabytes
