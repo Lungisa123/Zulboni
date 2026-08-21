@@ -558,9 +558,9 @@ def edit_profile():
         # ensure correct values
         if not name:
             return render_template("edit_profile.html", 
-            messege = "Must provide name",  name = " ", surname = surname, email = email, bio = bio, Skills = skills, my_work = my_work)
+            messege = "Must provide name",  name = " ", surname = surname, bio = bio, Skills = skills, my_work = my_work)
         if not surname:
-             return render_template("edit_profile.html", messege = "Must provide surname", name = name,  surname = " ", email = email, bio = bio, Skills = skills, my_work = my_work)
+             return render_template("edit_profile.html", messege = "Must provide surname", name = name,  surname = " ", bio = bio, Skills = skills, my_work = my_work)
         
             # update user in the db
         try:
