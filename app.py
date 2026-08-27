@@ -689,7 +689,8 @@ def remove():
 
     if token1 == session["url_token"]:
     # token 2 is the applicant
-    #3 is the post
+    # token 3 is the post # tobe enabled
+    
         post_id = request.form.get("post_id")
         url = request.form.get("token2")   
         differintiator = request.form.get("differentiator")
@@ -710,23 +711,27 @@ def remove():
             case value if value == APPLICANT_DIFF:
 
                 #db.execute("BEGIN TRANSACTION")
+
                 db.execute("""DELETE FROM applications 
                 WHERE post_id_key = ? 
                 AND applicant_id = ?""", post_id, id)
                 db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
+
                 #db.execute("COMMIT")
                 return redirect("/my_posts")
 
-            # delete post    
+            # delete post  with everything related to it i.e. applications  
             case value if value == POST_DIFF:
-                    return "sho"
+    
                     db.execute('''
-                    DELETE FROM posts
-                    USING applications
-                    WHERE posts.post_id = applications.post_id_key
-                    AND post_id = ? 
-                    AND owner_url_token = ?
-                    ''')
+                       DELETE FROM posts
+                       USING applications
+                       WHERE posts.post_id = applications.post_id_key
+                       AND posts.post_id = ? 
+                       AND posts.owner_url_token = ?
+                    ''', post_id, session["url_token"])
+
+                    return "sho"
 
             case _:
                 return "Not found",404
