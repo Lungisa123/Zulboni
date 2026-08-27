@@ -693,6 +693,7 @@ def remove():
     #3 is the post
         post_id = request.form.get("post_id")
         url = request.form.get("token2")   
+        differintiator = request.form.get("differentiator")
     
         if not url:
             return "Something went Wrong"
@@ -700,16 +701,20 @@ def remove():
         id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
         id = id[0]["id"]
 
-        if not id  or not post_id:
+        if not id  or not post_id or not differintiator:
             return "NONSENSE"
     
-        #db.execute("BEGIN TRANSACTION")
-        db.execute("""DELETE FROM applications 
-        WHERE post_id_key = ? 
-        AND applicant_id = ?""", post_id, id)
-        db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
-        #db.execute("COMMIT")
-        return redirect("/my_posts")
+#  removing applicant
+        if differintiator = APPLICANT_DIFF
+            #db.execute("BEGIN TRANSACTION")
+            db.execute("""DELETE FROM applications 
+            WHERE post_id_key = ? 
+            AND applicant_id = ?""", post_id, id)
+            db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
+            #db.execute("COMMIT")
+            return redirect("/my_posts")
+        else: 
+            return "OK"
 
     else: 
         return "ACCESS DENIED"
