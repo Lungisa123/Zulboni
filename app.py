@@ -28,6 +28,13 @@ app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
 db = SQL("sqlite:///zulboni.db")
 
+# globa variables
+# assign id to different actions   i.e. assgn id to deleting posts, removing user
+# the id's are random  and have no meaning
+
+POST_DIFF = "g5g5g59tr83pp"
+APPLICANT_DIFF = "st53h592aa"
+
 @app.after_request
 def after_request(response):
     """Ensure responses aren't cached"""
@@ -643,7 +650,7 @@ def my_posts():
                 if applicant["post_id_key"] == post["post_id"]:
                     post["applicants"].append(applicant)
 
-        return render_template("my_posts.html", posts = posts)
+        return render_template("my_posts.html", posts = posts, POST_DIFF = POST_DIFF, APPLICANT_DIFF = APPLICANT_DIFF)
     else:
         return render_template("my_posts.html", message = "You have no posts yet")
 
@@ -676,14 +683,8 @@ def notifications():
 # remove user from applicants
 @app.route("/remove", methods = ["POST"])
 def remove():
- # assign id to different actions
-        # i.e. assgn id to deleting posts, removing user
-        # the id's are random  and have no meaning
-    post = "g5g5g59tr83pp"
-    applicant = "st53h592aa"
 
     # check if user has the right to delete/ owns contend being deleted
-    
     # token1 is the owner id
     token1 = request.form.get("token1")
 
