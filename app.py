@@ -676,24 +676,25 @@ def notifications():
 # remove user from applicants
 @app.route("/remove", methods = ["POST"])
 def remove():
+    if token1 == session["url_token"]:
     # token1 is the owner
     # token 2 is the applicant
     #3 is the post
-    token1 = request.form.get("token1")
-    post_id = request.form.get("post_id")
-    url = request.form.get("token2")
+        token1 = request.form.get("token1")
+        post_id = request.form.get("post_id")
+        url = request.form.get("token2")
     
-    if not url:
-        return "Something went Wrong"
+        if not url:
+            return "Something went Wrong"
 
-    id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
-    id = id[0]["id"]
+        id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
+        id = id[0]["id"]
 
-    if not id or not token1 or not post_id:
-        return "NONSENSE"
+        if not id or not token1 or not post_id:
+            return "NONSENSE"
 
     # ensure user has the right to remove applicant
-    if token1 == session["url_token"]:
+    
         #db.execute("BEGIN TRANSACTION")
         db.execute("""DELETE FROM applications 
         WHERE post_id_key = ? 
@@ -706,10 +707,5 @@ def remove():
         return "ACCESS DENIED"
 
 
-# ensure debug mode is on to get instant updates  kindly 
-# ensure this line is always at bottom any code you write should  be above
-
-#if __name__ == "__main__":
-    #app.run(debug=True)
-###  enabling debug mode ### if using local env
-#flask --app app.py --debug run
+# to run flask in debug mode use this command
+# flask run --debug
