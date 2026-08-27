@@ -25,11 +25,10 @@ limiter = Limiter(key_func = get_remote_address, app = app)
 
 app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
-
+# global variables
 db = SQL("sqlite:///zulboni.db")
 
-# globa variables
-# assign id to different actions   i.e. assgn id to deleting posts, removing user
+# assign id to different deleting actions   i.e. assgn id to deleting posts, removing user
 # the id's are random  and have no meaning
 
 POST_DIFF = "g5g5g59tr83pp"
@@ -109,7 +108,7 @@ def register():
         # check if passwords match
         if password != confirmation:
              return render_template("register.html",messege = "Passwords do not match :(", name = name, surname = surname, email = email)
-        # check duplicate
+        
         # generate random UUID
         url_token = secrets.token_hex(16)
         # get tmp session
@@ -721,6 +720,13 @@ def remove():
             # delete post    
             case value if value == POST_DIFF:
                     return "sho"
+                    db.execute('''
+                    DELETE FROM posts
+                    USING applications
+                    WHERE posts.post_id = applications.post_id_key
+                    AND post_id = ? 
+                    AND owner_url_token = ?
+                    ''')
 
             case _:
                 return "Not found",404
