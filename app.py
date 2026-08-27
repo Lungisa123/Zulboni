@@ -676,14 +676,22 @@ def notifications():
 # remove user from applicants
 @app.route("/remove", methods = ["POST"])
 def remove():
-    # token1 is the owner
+ # assign id to different actions
+        # i.e. assgn id to deleting posts, removing user
+        # the id's are random  and have no meaning
+    post = "g5g5g59tr83pp"
+    applicant = "st53h592aa"
+
+    # check if user has the right to delete/ owns contend being deleted
+    
+    # token1 is the owner id
     token1 = request.form.get("token1")
+
     if token1 == session["url_token"]:
-    # token1 is the owner
     # token 2 is the applicant
     #3 is the post
         post_id = request.form.get("post_id")
-        url = request.form.get("token2")
+        url = request.form.get("token2")   
     
         if not url:
             return "Something went Wrong"
@@ -691,10 +699,8 @@ def remove():
         id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
         id = id[0]["id"]
 
-        if not id or not token1 or not post_id:
+        if not id  or not post_id:
             return "NONSENSE"
-
-    # ensure user has the right to remove applicant
     
         #db.execute("BEGIN TRANSACTION")
         db.execute("""DELETE FROM applications 
