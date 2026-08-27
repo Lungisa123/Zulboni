@@ -316,26 +316,19 @@ def search():
         #users
         search = request.form.get("search")
         if search:
-            # return everything query
             #people query
             dict_people = db.execute("""SELECT * 
             FROM users 
             WHERE name LIKE ? 
             OR surname LIKE ? 
             ""","%" + search + "%","%" + search + "%" )
-            # find the person doing the seach first
-            searcher_lat = session['latitude']
-            searcher_lng = session['longitude'] 
-  
 
             for person in dict_people:
-                # skip the person logged in
-                #if person["id"] == session["user_id"]:
-                    #continue
+               
                 person_lat = float(person["latitude"])
                 person_long = float(person["longitude"])
                 # person distance in km relative to the person serching
-                distance = haversine(searcher_lat, searcher_lng, person_lat, person_long)
+                distance = haversine(session["latitude"], session['longitude'] , person_lat, person_long)
                 person["distance"] = round(distance, 1)
 
             # return "posted" jobs query
