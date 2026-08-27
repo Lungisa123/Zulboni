@@ -676,11 +676,12 @@ def notifications():
 # remove user from applicants
 @app.route("/remove", methods = ["POST"])
 def remove():
+    # token1 is the owner
+    token1 = request.form.get("token1")
     if token1 == session["url_token"]:
     # token1 is the owner
     # token 2 is the applicant
     #3 is the post
-        token1 = request.form.get("token1")
         post_id = request.form.get("post_id")
         url = request.form.get("token2")
     
@@ -700,9 +701,9 @@ def remove():
         WHERE post_id_key = ? 
         AND applicant_id = ?""", post_id, id)
         db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
-
         #db.execute("COMMIT")
         return redirect("/my_posts")
+
     else: 
         return "ACCESS DENIED"
 
