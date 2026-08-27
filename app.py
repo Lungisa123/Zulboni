@@ -346,9 +346,10 @@ def search():
             ON applications.post_id_key = posts.post_id
             AND applications.applicant_id = ?  
             WHERE applications_count < max_candidates
-            AND  posts.content LIKE    ?
+            AND ( posts.content LIKE ? OR posts.title LIKE ?)
+
             ORDER BY posts.timestamp DESC""", 
-            session["user_id"], "%" + search + "%")
+            session["user_id"], "%" + search + "%", "%" + search + "%")
 
             # sort people by distance 
             dict_people = sorted(dict_people, key = lambda person:person["distance"])
@@ -679,7 +680,7 @@ def notifications():
     else:
         return render_template("notifications.html", message = "No Notifications")
 
-# remove user from applicants
+# remove user from applicants/ delete post
 @app.route("/remove", methods = ["POST"])
 def remove():
 
@@ -690,7 +691,7 @@ def remove():
     if token1 == session["url_token"]:
     # token 2 is the applicant
     # token 3 is the post # tobe enabled
-    
+
         post_id = request.form.get("post_id")
         url = request.form.get("token2")   
         differintiator = request.form.get("differentiator")
@@ -729,15 +730,12 @@ def remove():
                        WHERE posts.post_id = applications.post_id_key
                        AND posts.post_id = ? 
                        AND posts.owner_url_token = ?
-                    ''', post_id, session["url_token"])
+                    ''', 
+                    post_id, session["url_token"])
 
                     return "sho"
-
             case _:
                 return "Not found",404
-         
-        
-
     else: 
         return "ACCESS DENIED"
 

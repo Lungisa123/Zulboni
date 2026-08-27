@@ -5,8 +5,13 @@
 <h1><b>{{message}}</b></h1>
 
 {% for post in posts%}
-<!--Most of HTML code was combined with chatGPT except (jinja)-->
-<div class="card shadow-sm" style= "max-width: 450px; border-radius: 0%; padding-top: 15px;">
+<!-- 
+ISSUE
+collaspse is not unique to post 
+i.e. as long you click applicants all posts will show applicants 
+ 
+-->
+<div class="card shadow-sm" style= "max-width: 450px; border-radius: 0%; margin: 15px;">
 
     <div class="card-body">
 
