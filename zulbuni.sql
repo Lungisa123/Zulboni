@@ -41,7 +41,7 @@ CREATE TABLE posts(
     "max_km" INTEGER NOT NULL,
     "max_candidates" INTEGER NOT NULL,
     "timestamp" TEXT NOT NULL,
-    "post_token" TEXT NOT NULL,
+    "post_token" INTEGER  UNIQUE NOT NULL,
     "applications_count" INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
@@ -51,9 +51,9 @@ CREATE TABLE posts(
 CREATE TABLE applications
 (
 
-    "post_id_key" INTEGER NOT NULL,
+    "post_token_key" INTEGER NOT NULL,
     "applicant_id" INTEGER NOT NULL,
-    FOREIGN KEY (post_id_key) REFERENCES posts(post_id),
+    FOREIGN KEY (post_token_key) REFERENCES posts(post_token),
     FOREIGN KEY (applicant_id) REFERENCES users(id)
 );
 

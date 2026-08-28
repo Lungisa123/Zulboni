@@ -61,7 +61,7 @@ def index():
    JOIN posts
    ON posts.owner_url_token = users.url_token
    LEFT JOIN applications
-   ON applications.post_id_key = posts.post_id
+   ON applications.post_token_key = posts.post_token
    AND applications.applicant_id = ? )
    WHERE distance < max_km
    AND applications_count < max_candidates
@@ -590,16 +590,16 @@ def apply():
     post_id = request.form.get("post_id")
     user_id = session["user_id"]
     rows = db.execute("""SELECT * FROM applications
-    WHERE post_id_key = ? 
+    WHERE post_token_key = ? 
     AND applicant_id = ?""", post_id, user_id)
     # change post button to uninterested
     if not rows:
        # db.execute("BEGIN TRANSACTION")
         db.execute("""INSERT INTO applications 
-        (post_id_key, applicant_id) 
+        (post_token_key, applicant_id) 
         VALUES (?, ?)""", post_id, user_id)
         # increment application count
-        db.execute("UPDATE posts SET applications_count = applications_count + 1 WHERE post_id = ? ", post_id)
+        db.execute("UPDATE posts SET applications_count = applications_count + 1 WHERE post_token = ? ", post_id)
         
         #db.execute("COMMIT")
 
@@ -607,10 +607,10 @@ def apply():
     else:
         #db.execute("BEGIN TRANSACTION")
         db.execute("""DELETE FROM applications 
-        WHERE post_id_key = ? 
+        WHERE post_token_key = ? 
         AND applicant_id = ?""", post_id, user_id)
         #decrement application count
-        db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
+        db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_token = ? ", post_id)
        #db.execute("COMMIT")
         #change post button to interested
         return redirect("/")
@@ -633,17 +633,17 @@ def my_posts():
         SELECT * FROM applications 
         JOIN users
         ON applications.applicant_id = users.id
-        WHERE post_id_key 
+        WHERE post_token_key 
         IN (SELECT post_id 
         FROM posts 
-        WHERE owner_url_token = ? AND applicant_id != ? ) ORDER BY post_id_key """,session["url_token"], session['user_id'])
+        WHERE owner_url_token = ? AND applicant_id != ? ) ORDER BY post_token_key """,session["url_token"], session['user_id'])
         # if id's are similar then add the applicant
 
         for post in posts:
             post["applicants"] = []
 
             for applicant in applicants:
-                if applicant["post_id_key"] == post["post_id"]:
+                if applicant["post_token_key"] == post["post_token"]:
                     post["applicants"].append(applicant)
 
         return render_template("my_posts.html", posts = posts, POST_DIFF = POST_DIFF, APPLICANT_DIFF = APPLICANT_DIFF)
