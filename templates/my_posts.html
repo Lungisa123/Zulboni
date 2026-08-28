@@ -102,7 +102,7 @@ i.e. as long you click applicants all posts will show applicants
                     </form>
                     <form action="/remove" method="post">
                         <input type="text" name = 'token2' hidden value="{{ applicant.url_token }}">
-                        <input type="text" name="post_id" hidden value="{{ post.post_id }}">
+                        <input type="text" name="post_id" hidden value="{{ post.post_token }}">
                         <input type="text" name = "token1" hidden value="{{ session['url_token'] }}">
                         <input type = "text" name = "differentiator" hidden value = "{{ APPLICANT_DIFF }}">
  

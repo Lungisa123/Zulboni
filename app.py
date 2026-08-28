@@ -634,7 +634,7 @@ def my_posts():
         JOIN users
         ON applications.applicant_id = users.id
         WHERE post_token_key 
-        IN (SELECT post_id 
+        IN (SELECT post_token  
         FROM posts 
         WHERE owner_url_token = ? AND applicant_id != ? ) ORDER BY post_token_key """,session["url_token"], session['user_id'])
         # if id's are similar then add the applicant
@@ -703,16 +703,15 @@ def remove():
     
         #  deleting/removing options
         match differintiator:
-
                 # remove applicant
             case value if value == APPLICANT_DIFF:
 
                 #db.execute("BEGIN TRANSACTION")
 
                 db.execute("""DELETE FROM applications 
-                WHERE post_id_key = ? 
+                WHERE post_token_key = ? 
                 AND applicant_id = ?""", post_id, id)
-                db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_id = ? ", post_id)
+                db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_token = ? ", post_id)
 
                 #db.execute("COMMIT")
                 return redirect("/my_posts")
