@@ -482,13 +482,14 @@ def post():
             max_km = 5
 
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        post_url_token = secrets.token_hex(16)
+
+        post_token = secrets.token_hex(16)
            # insert content in the db
            # db.execute("BEGIN TRANSACTION")
         db.execute("""
             INSERT INTO posts 
-            (title,content,owner_url_token,timestamp, max_km, max_candidates) 
-            VALUES (?, ?, ?, ?, ?, ?)""", title.upper(), content.capitalize(), session["url_token"], timestamp, max_km, max_candidates)
+            (title,content,owner_url_token,timestamp, max_km, max_candidates, post_token) 
+            VALUES (?, ?, ?, ?, ?, ?, ?)""", title.upper(), content.capitalize(), session["url_token"], timestamp, max_km, max_candidates, post_token)
            # db.execute("COMMIT")
         return redirect("/")
 
