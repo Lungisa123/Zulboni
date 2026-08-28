@@ -327,11 +327,13 @@ def search():
                
                 person_lat = float(person["latitude"])
                 person_long = float(person["longitude"])
+
                 # person distance in km relative to the person serching
                 distance = haversine(session["latitude"], session['longitude'] , person_lat, person_long)
                 person["distance"] = round(distance, 1)
 
             # return "posted" jobs query
+
             dict_jobs = db.execute("""SELECT * FROM posts 
             JOIN users
             ON posts.owner_url_token = users.url_token 
@@ -352,6 +354,7 @@ def search():
             # filtering search
             if s_type == 'people':
                 results = dict_people 
+
             elif s_type == 'jobs':
                 results = dict_jobs
             else:
@@ -365,7 +368,6 @@ def search():
                 return render_template("search.html", people = results, query = search)
             else:
                 return render_template("search.html", query = search, message = "No results found")
-
 
     return render_template("/search.html", message  = "Search Something")
 
@@ -451,7 +453,7 @@ def post():
             return render_template("post.html", messege = "Write something")
 
         if len(tmp_strip) > 1000:
-            return render_template("post.html", messege = "Could not post, content exceeded limits")
+            return render_template("post.html", messege = "Could not post, content exceeded limit")
 
         # number of candidates allowed
         # if no input set dafault else if > 30 set to default

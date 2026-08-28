@@ -41,6 +41,7 @@ CREATE TABLE posts(
     "max_km" INTEGER NOT NULL,
     "max_candidates" INTEGER NOT NULL,
     "timestamp" TEXT NOT NULL,
+    "post_token" TEXT NOT NULL,
     "applications_count" INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY(owner_url_token) REFERENCES users(url_token)
 
