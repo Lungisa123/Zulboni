@@ -345,7 +345,7 @@ def search():
             JOIN users
             ON posts.owner_url_token = users.url_token 
             LEFT JOIN applications
-            ON applications.post_id_key = posts.post_id
+            ON applications.post_token_key = posts.post_token
             AND applications.applicant_id = ?  
             WHERE applications_count < max_candidates
             AND ( posts.content LIKE ? OR posts.title LIKE ?)
@@ -673,7 +673,7 @@ def notifications():
     JOIN users 
     ON posts.owner_url_token = users.url_token
     JOIN applications
-    ON applications.post_id_key = posts.post_id 
+    ON applications.post_token_key = posts.post_token 
     WHERE posts.owner_url_token = ? 
     AND applicant_id != ?
     )""",session['url_token'], session['user_id'])
@@ -729,8 +729,8 @@ def remove():
                     db.execute('''
                        DELETE FROM posts
                        USING applications
-                       WHERE posts.post_id = applications.post_id_key
-                       AND posts.post_id = ? 
+                       WHERE posts.post_token = applications.post_token_key
+                       AND posts.post_token = ? 
                        AND posts.owner_url_token = ?
                     ''', 
                     post_id, session["url_token"])
