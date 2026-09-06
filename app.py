@@ -237,8 +237,9 @@ def pic():
             dict_per = dict_per[0]
             return render_template("edit_profile.html", dict = dict_per, message3 = "No file selected")
 
+        # read the contents of the file and return raw bytes
         blob_img = img.read()
-        # striclty read the file to ensure it the correct type
+        # striclty read the file to ensure it the correct ty
         mimetype = magic.from_buffer(blob_img, mime=True)
         if mimetype not in image_mimetypes:
             # file not supported
@@ -249,15 +250,21 @@ def pic():
        # resize the image
         try:
            img = Image.open(io.BytesIO(blob_img))
+            # read and decode pixel data
            img.load()
-
+           # check image mode 
            if img.mode not in ("RGB", "RGBA"):
               img = img.convert("RGB")
 
+            # resize img to 256 * 256
            img_r = img.resize((256,256))
+           # borrow memory from RAM to save img
            img_byte_arr = io.BytesIO()
 
+            # save img
            img_r.save(img_byte_arr, format = "PNG")
+
+            # retrieve raw byte for storage in DB
            blob_img_output = img_byte_arr.getvalue()
            mimetype = "image/png"
 
