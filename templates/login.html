@@ -10,14 +10,14 @@
   <div class="container mt-5">
     <div class="card p-4 mx-auto" style="max-width:400px;">
         <form action = "/login" method="post">
-            <input autofocus class="form-control mb-3" name="email" type="email" placeholder="Email" value="{{email if email else ''}}">
-            <input class="form-control mb-3" name = "password" type="password" placeholder="Password">
+            <input autofocus class="form-control mb-3" name="email" type="email" placeholder="Email" value="{{email if email else ''}}" required>
+            <input class="form-control mb-3" name = "password" type="password" placeholder="Password" required>
             <h6> <a style="color: black; text-align: right; text-decoration: none;" href = "#">Forgot password?</a></h6>
             <button  style="background-color: navy;" type = "submit" class="btn btn-primary w-100">Log In</button>
         </form>
          <div class = "error">{{messege}}</div>
     </div>
-     <h6>Dont have an account yet? <a href="/register">Create a account</a> </h6>
+     <h6>Don't have an account yet ? <a href="/register">Create a account</a> </h6>
 </div>
 
         <footer>
