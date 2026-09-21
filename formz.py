@@ -31,3 +31,11 @@ class post(FlaskForm):
     max_candidates = IntegerField('Max Candidates', validators = [NumberRange(min=1, max= 30, message="Number must be between 1 and 30.")])
     max_km = IntegerField('Max Kilometers', validators = [NumberRange(min=1, max= 30, message="Number must be between 1 and 30.")])
 
+# to be edited
+class edit_profile(FlaskForm):
+    name = StringFiled()
+    surname = StringField
+    bio = StringField
+    my_skills = StringFiled
+
+
