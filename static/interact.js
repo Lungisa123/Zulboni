@@ -32,7 +32,7 @@ function checkRegistrationLocation() {
 }
 
 function onLocationSuccess(position) {
-    // User clicked 'Allow'! Send the coordinates to your backend
+    // User clicked 'Allow'! Send the coordinates to backend
     fetch("/location", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -54,6 +54,3 @@ function onLocationDenied(error) {
     alert("Location access is required. You cannot register without enabling it. NB your location is private and not shared with anyone");
 }
 
-// interest button
-
-// clicking unintersted
