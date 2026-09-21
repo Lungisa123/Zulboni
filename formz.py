@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField
-from wtforms.validators import DataRequired
+from wtforms import StringField, IntegerField
+from wtforms.validators import DataRequired, regexp, Length, NumberRange
 
 # login class
 class login(FlaskForm):
@@ -8,18 +8,18 @@ class login(FlaskForm):
     Regexp(r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"),Length(max = 254)
     ])
 
-    password = StringField('password', validators=[DataRequired()
+    password = StringField('Password', validators=[DataRequired()
     Length(min=8)])
 
 # register class
 class register(login):
-    name  = StringField('name', validators=[DataRequired()])
-    surname = StringField('surname', validators=[DataRequired()])
-    confirm_password = StringField('confirm Password', validators=[DataRequired(), Length(min = 8)])
+    name  = StringField('Name', validators=[DataRequired()])
+    surname = StringField('Surname', validators=[DataRequired()])
+    confirm_password = StringField('Confirm Password', validators=[DataRequired(), Length(min = 8)])
 
 # upload photo class
 class upload_photo(FlaskForm):
-    upload = FileField('image', validators=[
+    upload = FileField('Upload image', validators=[
         FileRequired(),
         FileAllowed(images, 'Images only!')
     ])
@@ -30,8 +30,8 @@ class message(FlaskForm):
 
 # post(job) class
 class post(FlaskForm):
-    title = StringFiled()
-    content = StringField
+    title = StringFiled('Title', Validators = [DataRequired()])
+    content = StringField("Description", validators = [DataRequired()])
     max_candidates = IntegerField('Max Candidates', validators = [NumberRange(min=1, max= 30, message="Number must be between 1 and 30.")])
     max_km = IntegerField('Max Kilometers', validators = [NumberRange(min=1, max= 30, message="Number must be between 1 and 30.")])
 
