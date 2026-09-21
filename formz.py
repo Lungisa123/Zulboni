@@ -2,6 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField
 from wtforms.validators import DataRequired
 
+# login class
 class login(FlaskForm):
     email = StringField('email', validators=[DataRequired(),
     Regexp(r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"),Length(max = 254)
@@ -10,21 +11,24 @@ class login(FlaskForm):
     password = StringField('password', validators=[DataRequired()
     Length(min=8)])
 
-
+# register class
 class register(login):
     name  = StringField('name', validators=[DataRequired()])
     surname = StringField('surname', validators=[DataRequired()])
     confirm_password = StringField('confirm Password', validators=[DataRequired(), Length(min = 8)])
 
+# upload photo class
 class upload_photo(FlaskForm):
     upload = FileField('image', validators=[
         FileRequired(),
         FileAllowed(images, 'Images only!')
     ])
 
+# messaging class
 class message(FlaskForm):
     message = StringField('Type here', validators =[DataRequired()])
 
+# post(job) class
 class post(FlaskForm):
     title = StringFiled()
     content = StringField
@@ -33,9 +37,9 @@ class post(FlaskForm):
 
 # to be edited
 class edit_profile(FlaskForm):
-    name = StringFiled()
-    surname = StringField
-    bio = StringField
-    my_skills = StringFiled
+    name = StringFiled(validators = [DataRequired()])
+    surname = StringField(validators = [DataRequired()])
+    bio = StringField()
+    my_skills = StringFiled()
 
 
