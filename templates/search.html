@@ -115,7 +115,7 @@
     <!-- Footer: Button -->
     <div>
       <form  action="/apply" method="post">
-        <input   name = "post_id" type="text" hidden value="{{user.post_id}}">
+        <input   name = "post_id" type="text" hidden value="{{user.post_token}}">
         {% if user.applicant_id == session["user_id"] %}
         <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
       {% else %}
