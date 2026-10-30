@@ -6,130 +6,123 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <link href="/static/styles.css" rel="stylesheet">
-    <script src = "static/interact.js"></script>
+    <link href="/static/search.css" rel="stylesheet">
+    <script src="/static/interact.js"></script>
     <title>Zulboni</title>
 </head>
-<body>
-<nav style="background-color: navy;" class="navbar navbar-expand-lg">
-    <div class="d-flex flex-column align-items-center flex-grow-1">
+<body class="z-body">
 
-    <div class="w-100 d-flex justify-content-center">
-    <form action="/search" method="post" class="search-form">
-    <input name="search" autofocus class="search" placeholder="Search" type="search" style="max-width: 600px;">
+{# `type` = the scope of the last search ("all", "people" or "jobs").
+   Pass it from the /search route; it falls back to "all" if missing. #}
+{% set active = type|default('all') %}
+
+<header class="z-header">
+  <div class="z-bar">
+
+    <a href="/" class="z-brand" aria-label="Zulboni home">
+      <span class="z-brand-name">Zulboni</span>
+    </a>
+
+    <form action="/search" method="post" class="z-search z-bar-mid" role="search">
+      <label for="search" class="visually-hidden">Search Zulboni</label>
+      <svg class="z-search-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" name="search" type="search" autofocus
+             class="z-search-input" placeholder="Search people and jobs"
+             value="{{ query|default('') }}">
     </form>
 
+    <div class="z-bar-actions">
+     
+      <div class="dropdown">
+        <button class="z-avatar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+          {% if my_token|default('') %}<img src="/get_img/{{ my_token }}" alt="">{% else %}<span aria-hidden="true">Me</span>{% endif %}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end z-menu">
+          {% if my_token|default('') %}<li><a class="dropdown-item" href="/profile_red/{{ my_token }}">My profile</a></li>{% endif %}
+          <li><a class="dropdown-item" href="/messages">Messages</a></li>
+          <li><a class="dropdown-item" href="/logout">Log out</a></li>
+        </ul>
+      </div>
     </div>
-    
-    
 
+    <!-- Tabs narrow the search results; count and sort share the row -->
+    <form action="/search" method="post" class="z-tabrow" aria-label="Search scope">
+      <input type="hidden" name="search" value="{{ query|default('') }}">
+      <div class="z-tabs">
+        <button name="type" value="all"    type="submit" class="z-tab" {% if active == 'all' %}aria-current="true"{% endif %}>All</button>
+        <button name="type" value="people" type="submit" class="z-tab" {% if active == 'people' %}aria-current="true"{% endif %}>People</button>
+        <button name="type" value="jobs"   type="submit" class="z-tab" {% if active == 'jobs' %}aria-current="true"{% endif %}>Jobs</button>
+      </div>
+      {% if people %}
+      <div class="z-tools">
+        <span>{{ people|length }} result{{ '' if people|length == 1 else 's' }}</span>
 
+        <input type="hidden" name="type" value="{{ active }}">
+      </div>
+      {% endif %}
+    </form>
 
-<!--The ff buttons aim to subset search results-->
-<div class="mt-2" >
-<form action = "/search" method="post"> 
-<input type="hidden" name="search" value="{{ query }}">
+  </div>
+</header>
 
-<button name = "type" value = "all" type="submit" class="btn btn-light btn-sm mx-1 px-5 mx-4"> All </button>
-<button name = "type" value = "people" type="submit" class="btn btn-light btn-sm mx-1 px-5 mx-4" > People </button>
-<button name = "type" value = "jobs"  type="submit" class="btn btn-light btn-sm mx-1 px-5 mx-4"> Jobs </button>
-</form>
-</div>
-</div>
+<main class="z-main">
 
-</nav>
+  {% if message %}
+  <div class="z-message">
+    <h1>{{ message }}</h1>
+    {% if not people %}
+    <p>Find people by name or skill, or browse open jobs. Use the tabs to narrow the results.</p>
+    {% endif %}
+  </div>
+  {% endif %}
 
-<h1>{{message}}</h1>
+  <div class="z-results">
+  {% for user in people %}
 
+    {% if 'latitude' in user and 'applicant_id' not in user %}
+    <!-- person -->
+    <article class="z-card z-person">
+      <a href="/profile_red/{{ user.url_token }}" class="z-avatar-link">
+        <img src="/get_img/{{ user.url_token }}" alt="Profile picture of {{ user.name }} {{ user.surname }}" class="z-avatar">
+      </a>
+      <div class="z-person-body">
+        <h2 class="z-name">{{ user.name }} {{ user.surname }}</h2>
+        {% if user.Skills %}<p class="z-skills">{{ user.Skills }}</p>{% endif %}
+        <p class="z-meta">{{ user.distance }} km away</p>
+      </div>
+      <form action="/send/{{ user.url_token }}" method="get" class="z-person-action">
+        <button type="submit" class="z-btn">Message</button>
+      </form>
+    </article>
 
-{% for user in people %}
-<!--person -->
-{%if 'latitude' in user and 'applicant_id' not in user%}
-<div class="container" style="padding-top: 15px;">
-<section class = "searchp"  >
-  <div class="row d-flex justify-content-center">
-    <div class="col col-md-9 col-lg-7 col-xl-6">
-      <div class="card mx-auto" style="max-width: 449px; max-height: 180px; border-radius: 1px;">
-        <div class="card-body p-3">
-          <div class="d-flex">
-
-            <div class="flex-shrink-0">
-            <a href = "/profile_red/{{user.url_token}}">
-                <img src="/get_img/{{user.url_token}}"
-                alt="Profile picture" class="img-fluid" style="width: 100px; height:100px; border-radius: 50%;">
-                </a>
-            </div>
-
-            <div class="flex-grow-1 ms-3">
-              <h5 class="mb-1"><b>{{user.name }} {{user.surname}}</b> </h5>
-              <!--to be edited-->
-              <!--SKIllS-->
-              <p class="mb-2 pb-1">{{user.Skills if user.Skills else ''}}</p>
-              <div class="d-flex justify-content-start rounded-3 p-2 mb-2 bg-body-tertiary">
-                <div>
-                  <p class="small text-muted mb-1">distance: {{user.distance}} KM</p>
-                 <!-- <h6>{{user.distance}} KM</h6>-->
-                </div>
-              </div>
-              <div class="d-flex pt-1">
-
-                <form action = "/send/{{user.url_token}}" method = "get" >
-                <button style="background-color: black;" type="submit" class="btn btn-outline-primary me-1 flex-grow-1">Message</button>
-                </form>
-                
-              </div>
-            </div>
-          </div>
+    {% else %}
+    <!-- job post -->
+    <article class="z-card z-job">
+      <div class="z-job-head">
+        <a href="/profile_red/{{ user.owner_url_token }}" class="z-avatar-link">
+          <img src="/get_img/{{ user.owner_url_token }}" alt="Profile picture of {{ user.name }} {{ user.surname }}" class="z-avatar z-avatar-sm">
+        </a>
+        <div>
+          <p class="z-name z-name-sm">{{ user.name }} {{ user.surname }}</p>
+          <p class="z-meta">{{ user.timestamp }}</p>
         </div>
       </div>
-    </div>
-  </div>
-  <!--tobe edited-->
-  <!--jobs-->
-  <!-- user.content -->
-</section>
-</div>
-
-<!--post goes here-->
-{% else %}
-<!--photo starts here-->
-<div class="container" style="padding-top: 15px;">
-<div class="card mb-1 shadow-sm mx-auto" style="max-width: 450px; border-radius: 0%; ">
-  <div class="card-body">
-
-    <!-- Header: Pic, Name, Timestamp -->
-    <div class="d-flex align-items-center mb-3">
-      <div class="flex-shrink-0">
-        <a href="/profile_red/{{user.owner_url_token}}">
-          <img src="/get_img/{{user.owner_url_token}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
-        </a>
-      </div>
-      <div class="ms-3">
-        <h6 class="mb-0 fw-bold">{{user.name}} {{user.surname}}</h6>
-        <small class="text-muted" style="font-size: 12px;">{{user.timestamp}}</small>
-      </div>
-    </div>
-    <hr style="background-color: navy;">
-    <h3><b>{{user.title}}</b></h3>
-    <!-- Body: Actual post content -->
-    <p class="card-text mb-3">{{user.content}}</p>
-    <!-- Footer: Button -->
-    <div>
-      <form  action="/apply" method="post">
-        <input   name = "post_id" type="text" hidden value="{{user.post_token}}">
+      <h2 class="z-job-title">{{ user.title }}</h2>
+      <p class="z-job-text">{{ user.content }}</p>
+      <form action="/apply" method="post">
+        <input name="post_id" type="hidden" value="{{ user.post_token }}">
         {% if user.applicant_id == session["user_id"] %}
-        <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
-      {% else %}
-      <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
-      {% endif %}
+        <button type="submit" class="z-btn z-btn-quiet">Not interested</button>
+        {% else %}
+        <button type="submit" class="z-btn z-btn-block">Interested</button>
+        {% endif %}
       </form>
-    </div>
+    </article>
+    {% endif %}
 
+  {% endfor %}
   </div>
-</div>
-</div>
-{% endif %}
 
-{% endfor%}
-
- </body>
+</main>
+</body>
 </html>

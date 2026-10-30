@@ -1,0 +1,99 @@
+/* Zulboni search – navy header, calm dark page */
+:root{
+  --z-navy:#000080;
+  --z-bg:#0F1115;
+  --z-surface:#171A21;
+  --z-line:#2E3441;
+  --z-text:#E8EAF0;
+  --z-muted:#AEB6C4;
+  --z-accent:#7C8CFF;
+}
+.z-body{background:var(--z-bg);color:var(--z-text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+
+/* header */
+.z-header{background:var(--z-navy);border-bottom:1px solid #1B1BA8;padding:20px 16px 0;position:sticky;top:0;z-index:10}
+.z-header-inner{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.z-search{position:relative;margin:0}
+.z-search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--z-muted);pointer-events:none}
+.z-search-input{width:100%;height:52px;padding:0 16px 0 48px;background:var(--z-bg);color:var(--z-text);border:1px solid #7F88E8;border-radius:14px;font-size:16px}
+.z-search-input::placeholder{color:#8E97A8}
+.z-search-input:focus{outline:2px solid var(--z-accent);outline-offset:2px}
+
+/* tabs */
+.z-tabs{display:flex;gap:4px;margin:0}
+.z-tab{min-height:44px;padding:0 18px;background:transparent;border:0;border-bottom:2px solid transparent;color:#C9CFF5;font-size:15px;font-weight:500}
+.z-tab:hover{color:#fff}
+.z-tab[aria-current="true"]{color:#fff;font-weight:600;border-bottom-color:var(--z-accent)}
+.z-tab:focus-visible,.z-btn:focus-visible{outline:2px solid var(--z-accent);outline-offset:2px}
+
+/* empty / status message */
+.z-main{padding:40px 16px 64px}
+.z-message{max-width:680px;margin:0 auto 32px}
+.z-message h1{font-size:32px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px;color:var(--z-text)}
+.z-message p{color:var(--z-muted);font-size:16px;line-height:1.5;margin:0}
+
+/* results */
+.z-results{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.z-card{background:var(--z-surface);border:1px solid var(--z-line);border-radius:12px;padding:16px}
+.z-avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block}
+.z-avatar-sm{width:44px;height:44px}
+.z-name{font-size:17px;font-weight:600;margin:0;color:var(--z-text)}
+.z-name-sm{font-size:15px}
+.z-skills{margin:4px 0 0;color:var(--z-muted);font-size:14px;line-height:1.4}
+.z-meta{margin:4px 0 0;color:var(--z-muted);font-size:13px}
+
+/* person card */
+.z-person{display:flex;align-items:center;gap:16px}
+.z-person-body{flex:1;min-width:0}
+.z-person-action{margin:0}
+
+/* job card */
+.z-job-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.z-job-head .z-meta{margin:0}
+.z-job-title{font-size:20px;font-weight:700;margin:0 0 8px;color:var(--z-text)}
+.z-job-text{color:#D3D9E4;font-size:15px;line-height:1.55;margin:0 0 16px;max-width:65ch}
+
+/* buttons */
+.z-btn{min-height:44px;padding:0 20px;background:var(--z-navy);color:#fff;border:1px solid #3A3AC0;border-radius:10px;font-size:15px;font-weight:600}
+.z-btn:hover{background:#0A0A9E}
+.z-btn-block{width:100%}
+.z-btn-quiet{width:100%;background:transparent;color:var(--z-muted);border-color:var(--z-line)}
+.z-btn-quiet:hover{background:transparent;color:#fff;border-color:var(--z-accent)}
+
+@media (max-width:480px){
+  .z-person{flex-wrap:wrap}
+  .z-person-action{width:100%}
+  .z-person-action .z-btn{width:100%}
+}
+
+
+/* ---- navbar: brand | search | account, tabs underneath ---- */
+.z-header{padding:14px 24px 0}
+.z-bar{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr minmax(320px,680px) 1fr;align-items:center;gap:8px 16px}
+.z-bar-mid{grid-column:2;grid-row:1}
+.z-brand{grid-column:1;grid-row:1;display:flex;align-items:center;gap:10px;min-height:44px;color:#fff;text-decoration:none}
+.z-brand:hover{color:#fff}
+.z-brand-mark{width:32px;height:32px;border-radius:9px;background:var(--z-accent);color:var(--z-navy);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.z-brand-name{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.z-bar-actions{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.z-icon-btn{position:relative;width:44px;height:44px;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center}
+.z-icon-btn:hover{background:#1A1AA8;color:#fff}
+.z-dot{position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:#FFB454;border:2px solid var(--z-navy)}
+.z-avatar-btn{width:44px;height:44px;border-radius:50%;padding:0;overflow:hidden;background:#C9CFF5;color:var(--z-navy);border:2px solid var(--z-accent);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.z-avatar-btn img{width:100%;height:100%;object-fit:cover}
+.z-menu{background:var(--z-surface);border:1px solid var(--z-line);--bs-dropdown-link-color:var(--z-text);--bs-dropdown-link-hover-bg:#23284A;--bs-dropdown-link-hover-color:#fff}
+.z-search-input{height:48px}
+
+/* tab row */
+.z-tabrow{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0}
+.z-tools{display:flex;align-items:center;gap:12px;font-size:14px;color:#C9CFF5}
+.z-select{height:44px;padding:0 12px;background:var(--z-bg);color:var(--z-text);border:1px solid #7F88E8;border-radius:10px;font-size:14px}
+.z-select:focus{outline:2px solid var(--z-accent);outline-offset:2px}
+.z-icon-btn:focus-visible,.z-avatar-btn:focus-visible,.z-brand:focus-visible{outline:2px solid var(--z-accent);outline-offset:2px}
+
+@media (max-width:760px){
+  .z-bar{grid-template-columns:1fr auto}
+  .z-bar-actions{grid-column:2;grid-row:1}
+  .z-bar-mid{grid-column:1 / -1;grid-row:2}
+  .z-tabrow{grid-column:1 / -1;grid-row:3}
+}
