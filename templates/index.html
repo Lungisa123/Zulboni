@@ -1,52 +1,150 @@
 {% extends "layout.html" %}
 
 {% block main %}
-<!--Actual content: Posts -->
-{% if posts%}
-{% for post in posts%}
-<!--photo starts here-->
-<div class="container" style="padding-top: 15px;">
-<div class="card mb-1 shadow-sm mx-auto" style="max-width: 450px; border-radius: 0%; ">
-  <div class="card-body">
 
-    <!-- Header: Pic, Name, Timestamp -->
-    <div class="d-flex align-items-center mb-3">
-      <div class="flex-shrink-0">
-        <a href="/profile_red/{{post.owner_url_token}}">
-          <img src="/get_img/{{post.owner_url_token}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
-        </a>
+<style>
+  /* Page background: overrides whatever layout.html sets (e.g. Bootstrap's #212529) */
+  html, body {
+    background-color: #0E0F13 !important;
+    min-height: 100vh;
+  }
+  .feed {
+    max-width: 576px;
+    margin: 0 auto;
+    padding: 32px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .post-card {
+    background: #14161C;
+    border: 1px solid #262A33;
+    border-radius: 12px;
+    padding: 20px;
+    color: #F2F4F8;
+    text-align: left;
+  }
+  .post-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .post-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #4B4BD6;
+    flex-shrink: 0;
+  }
+  .post-meta { flex: 1; min-width: 0; }
+  .post-name {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #F2F4F8;
+  }
+  .post-time {
+    display: block;
+    font-size: 12px;
+    color: #9AA3B2;
+  }
+  .post-distance {
+    padding: 6px 12px;
+    border: 1px solid #343944;
+    border-radius: 999px;
+    background: #0E0F13;
+    color: #C9D0DC;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .post-title {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    color: #F2F4F8;
+  }
+  .post-content {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #9AA3B2;
+    overflow-wrap: anywhere;
+  }
+  .post-btn {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #4B4BD6;
+    border-radius: 10px;
+    background: navy;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .post-btn:hover { filter: brightness(1.15); }
+  .post-btn.is-applied {
+    background: transparent;
+    color: #C9D0DC;
+    border-color: #343944;
+  }
+  .feed-empty {
+    text-align: center;
+    color: #9AA3B2;
+    padding: 64px 16px;
+  }
+  .feed-empty h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #F2F4F8;
+    margin-bottom: 8px;
+  }
+</style>
+
+{% if posts %}
+<div class="feed">
+  {% for post in posts %}
+  <article class="post-card">
+
+    <!-- Header: pic, name, timestamp, distance -->
+    <div class="post-head">
+      <a href="/profile_red/{{ post.owner_url_token }}">
+        <img src="/get_img/{{ post.owner_url_token }}" alt="Profile picture" class="post-avatar">
+      </a>
+      <div class="post-meta">
+        <h6 class="post-name">{{ post.name }} {{ post.surname }}</h6>
+        <time class="post-time">{{ post.timestamp }}</time>
       </div>
-      <div class="ms-3">
-        <h6 class="mb-0 fw-bold">{{post.name}} {{post.surname}}</h6>
-        <small class="text-muted" style="font-size: 12px;">{{post.timestamp}}</small>
-        <small>     {{post.distance | round(1)}}  KM</small>
-      </div>
+      <span class="post-distance">{{ post.distance | round(1) }} km</span>
     </div>
-    <hr style="background-color: navy;">
-    <h4><b>{{post.title}}</b></h4>
-    <!-- Body: Actual post content -->
-    <p class="card-text mb-3">{{post.content}}</p>
 
-    <!-- Footer: Button -->
-    <div>
-      <form action="/apply" method="post">
-        <input   name = "post_id" type="text" hidden value="{{post.post_token}}">
-        {% if post.applicant_id == session["user_id"] %}
-        <button  type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">UNINTERESTED</button>
+    <!-- Body -->
+    <h4 class="post-title">{{ post.title }}</h4>
+    <p class="post-content">{{ post.content }}</p>
+
+    <!-- Footer: action -->
+    <form action="/apply" method="post">
+      <input name="post_id" type="text" hidden value="{{ post.post_token }}">
+      {% if post.applicant_id == session["user_id"] %}
+      <button type="submit" class="post-btn is-applied">Uninterested</button>
       {% else %}
-      <button   type ="submit"  style="background-color: navy;" class="btn btn-primary btn-sm w-100">INTERESTED</button>
+      <button type="submit" class="post-btn">Interested</button>
       {% endif %}
-      </form>
-    </div>
+    </form>
 
-  </div>
+  </article>
+  {% endfor %}
 </div>
+{% else %}
+<div class="feed-empty">
+  <h2>No available jobs</h2>
+  <p>Check back soon, or try a different location.</p>
 </div>
-
-
-{%endfor%}
-{%else%}
-<h1>NO AVAILABLE JOBS</h1>
-{%endif%}
+{% endif %}
 
 {% endblock %}
