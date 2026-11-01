@@ -135,4 +135,7 @@ a{
     background: navy;
 }
 
-/**chats/
+
+a {
+    text-decoration: none;
+}
