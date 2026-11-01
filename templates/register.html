@@ -1,26 +1,147 @@
 {% extends "layout.html" %}
 
+{% block title %}
+    Create account
+{% endblock %}
+
 {% block main %}
-<h1 style=" color: white;">ZULBONI</h1>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap');
 
-<div class="container mt-5">
-    <div class="card p-4 mx-auto" style="max-width:400px;">
-        <form action = "/register" method="post">
-            <input class="form-control mb-3" autofocus name = "name" placeholder = "Name" type = "text" required value="{{name if name else ''}}">
-            <input class="form-control mb-3" name = "surname" placeholder = "Surname" required type = "text" value="{{surname if surname else ''}}">
-            <input class="form-control mb-3" name="email" type="email" placeholder="Email" required value="{{email if email else ''}}">
-            <input class="form-control mb-3" name = "password" type="text" placeholder="Password" required>
-            <input class="form-control mb-3" name = "confirmation" placeholder = "Confirm password" required type = "text">
-            <button style="background-color: navy;" class="btn btn-primary w-100" type="submit" id="submitBtn">Create Account</button>
+  :root { --zb-navy: #131b2e; --zb-muted: #4a5468; }
 
-        </form>
-        <div class = "error">{{messege}}</div>
-    </div>
-     <!--<h6>Dont have an account yet? <a href="/register">Create a account</a> </h6>-->
-     <h6>Already have an account ? <a href="/login">Log In</a> </h6>
+  /* white page, overriding the dark layout background on this page only */
+  body { background: #fff !important; }
+
+  .zb-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    background: #fff;
+    color: var(--zb-navy);
+    font-family: 'Instrument Sans', sans-serif;
+    text-align: left;
+  }
+  .zb-hero {
+    border-right: 1px solid var(--zb-navy);
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .zb-brand {
+    font-size: 14px; font-weight: 600;
+    letter-spacing: .32em; text-transform: uppercase;
+    margin: 0; color: var(--zb-navy);
+  }
+  .zb-hero h1 {
+    margin: 0;
+    font-family: 'Instrument Serif', serif; font-weight: 400;
+    font-size: clamp(64px, 9vw, 128px);
+    line-height: .92; letter-spacing: -.02em;
+    color: var(--zb-navy);
+  }
+  .zb-side {
+    padding: 48px 56px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .zb-top { text-align: right; font-size: 15px; color: var(--zb-muted); margin: 0; }
+  .zb-form {
+    max-width: 420px; width: 100%; align-self: center;
+    display: flex; flex-direction: column; gap: 30px;
+    padding: 32px 0;
+  }
+  .zb-eyebrow {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .24em; text-transform: uppercase; color: var(--zb-muted);
+  }
+  .zb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .zb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .zb-field label { font-size: 13px; font-weight: 500; color: var(--zb-muted); margin: 0; }
+  .zb-field input {
+    width: 100%; box-sizing: border-box;
+    border: 0; border-bottom: 1px solid var(--zb-navy); border-radius: 0;
+    background: transparent; padding: 10px 0 12px;
+    font: 400 18px 'Instrument Sans', sans-serif; color: var(--zb-navy);
+    outline: none; box-shadow: none;
+  }
+  .zb-field input:focus { border-bottom-width: 3px; padding-bottom: 10px; }
+  .zb-field input::placeholder { color: #667085; }
+  .zb-link { color: var(--zb-navy); text-decoration: underline; text-underline-offset: 4px; }
+  .zb-link:hover { color: var(--zb-navy); text-decoration-thickness: 2px; }
+  .zb-btn {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; min-height: 56px; padding: 0 24px;
+    border: 1px solid var(--zb-navy); border-radius: 0;
+    background: var(--zb-navy); color: #fff; cursor: pointer;
+    font: 600 14px 'Instrument Sans', sans-serif;
+    letter-spacing: .18em; text-transform: uppercase;
+    transition: letter-spacing .2s;
+  }
+  .zb-btn:hover { letter-spacing: .22em; }
+  .error { color: #b42318; font-size: 14px; margin-top: -14px; }
+  .zb-foot { font-size: 13px; color: var(--zb-muted); margin: 0; }
+
+  @media (max-width: 760px) {
+    .zb-split { grid-template-columns: 1fr; }
+    .zb-hero { min-height: 260px; border-right: 0; border-bottom: 1px solid var(--zb-navy); }
+    .zb-hero, .zb-side { padding: 32px 24px; }
+  }
+  @media (max-width: 460px) { .zb-row { grid-template-columns: 1fr; gap: 30px; } }
+</style>
+
+<div class="zb-split">
+  <div class="zb-hero">
+    <p class="zb-brand">Zulboni</p>
+    <h1>Create<br>your<br>account.</h1>
+  </div>
+
+  <div class="zb-side">
+    <p class="zb-top">Already have an account? <a class="zb-link" href="/login">Log in</a></p>
+
+    <form class="zb-form" action="/register" method="post">
+      <div class="zb-eyebrow">Sign up</div>
+
+      <div class="zb-row">
+        <div class="zb-field">
+          <label for="name">Name</label>
+          <input id="name" autofocus name="name" placeholder="Name" type="text" required
+                 autocomplete="given-name" value="{{ name if name else '' }}">
+        </div>
+        <div class="zb-field">
+          <label for="surname">Surname</label>
+          <input id="surname" name="surname" placeholder="Surname" type="text" required
+                 autocomplete="family-name" value="{{ surname if surname else '' }}">
+        </div>
+      </div>
+
+      <div class="zb-field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="name@example.com" required
+               autocomplete="email" value="{{ email if email else '' }}">
+      </div>
+
+      <div class="zb-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Choose a password" required
+               autocomplete="new-password">
+      </div>
+
+      <div class="zb-field">
+        <label for="confirmation">Confirm password</label>
+        <input id="confirmation" name="confirmation" type="password" placeholder="Confirm password" required
+               autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="zb-btn" id="submitBtn">
+        <span>Create Account</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
+      </button>
+
+      <div class="error">{{ messege }}</div>
+    </form>
+
+    <p class="zb-foot">Zulboni &#169; 2026 All rights reserved</p>
+  </div>
 </div>
-
-        <footer>
-          <div class="brand"><h6>Zulbo &#169; 2026 All righs reserved</h6></div>
-        </footer>
 {% endblock %}
