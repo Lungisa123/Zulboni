@@ -35,7 +35,7 @@
     height: 44px;
     border-radius: 50%;
     object-fit: cover;
-    border: 1px solid solid navy;
+    border: 1px solid  navy;
     flex-shrink: 0;
   }
   .post-meta { flex: 1; min-width: 0; }
@@ -104,6 +104,32 @@
     color:  #0B1220;
     margin-bottom: 8px;
   }
+
+  .post-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  margin: 0;
+}
+.post-save {
+  height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #D0D5DD;
+  border-radius: 10px;
+  background: #fff;
+  color: #131b2e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.post-save:hover { background: #F5F6F8; border-color: #131b2e; }
+.post-save.is-saved { border-color: #131b2e; }
+.post-save.is-saved svg { fill: currentColor; }
+
+  
 </style>
 
 {% if posts %}
@@ -127,15 +153,21 @@
     <h4 class="post-title">{{ post.title }}</h4>
     <p class="post-content">{{ post.content }}</p>
 
-    <!-- Footer: action -->
-    <form action="/apply" method="post">
-      <input name="post_id" type="text" hidden value="{{ post.post_token }}">
-      {% if post.applicant_id == session["user_id"] %}
-      <button type="submit" class="post-btn is-applied">Uninterested</button>
-      {% else %}
-      <button type="submit" class="post-btn">Interested</button>
-      {% endif %}
-    </form>
+ <!-- Footer: actions -->
+<form action="/apply" method="post" style="display:flex; gap:10px; align-items:stretch; margin:0;">
+  <input name="post_id" type="hidden" value="{{ post.post_token }}">
+
+  {% if post.applicant_id == session["user_id"] %}
+  <button type="submit" class="post-btn is-applied" style="flex:1 1 0; width:auto; min-width:0;">Uninterested</button>
+  {% else %}
+  <button type="submit" class="post-btn" style="flex:1 1 0; width:auto; min-width:0;">Interested</button>
+  {% endif %}
+
+  <button type="submit" formaction="#" class="post-save{% if post.saved %} is-saved{% endif %}" style="flex:0 0 auto;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+    {{ 'Saved' if post.saved else 'Save' }}
+  </button>
+</form>
 
   </article>
   {% endfor %}

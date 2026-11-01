@@ -1,126 +1,147 @@
 {% extends "layout.html" %}
 
+{% block title %}
+    My posts
+{% endblock %}
+
 {% block main %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-<h1><b>{{message}}</b></h1>
+  :root { --navy: #131b2e; --muted: #5b6477; --line: #d3d8e2; --wash: #f1f3f8; --danger: #b42318; }
+  html, body { background: #fff !important; min-height: 100vh; }
 
-{% for post in posts%}
-<!-- 
-ISSUE
-collaspse is not unique to post 
-i.e. as long you click applicants all posts will show applicants 
- 
--->
-<div class="card shadow-sm" style= "max-width: 450px; border-radius: 0%; margin: 15px;">
+  .mp { max-width: 600px; margin: 0 auto; padding: 40px 16px 80px; font-family: 'Inter', sans-serif; color: var(--navy); text-align: left; }
+  .mp h1 { margin: 0 0 24px; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
 
-    <div class="card-body">
+  .mp-card { border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; background: #fff; }
 
-        <!-- Post Owner -->
-        <div class="d-flex align-items-center mb-3">
-             
-          <a href="/profile_red/{{ session['url_token'] }}">
-            <img src="/get_img/{{ session['url_token'] }}"
-                 class="rounded-circle me-3"
-                 width="50"
-                 height="50"
-                 alt="Owner">
-          </a>
+  /* owner row */
+  .mp-head { display: flex; align-items: center; gap: 12px; }
+  .mp-av img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; display: block; border: 1px solid var(--line); }
+  .mp-who { flex: 1; min-width: 0; }
+  .mp-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .mp-time { display: block; font-size: 12px; color: var(--muted); }
+  .mp-dots { width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--navy); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .mp-dots:hover { background: var(--wash); }
 
-            <div>
-                <div class="fw-semibold">
-                    {{post.name}} {{post.surname}}
-                </div>
+  /* options menu */
+  .mp-menu { display: flex; gap: 8px; padding: 12px 0 0; }
+  .mp-item { border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--navy); font: 500 14px 'Inter', sans-serif; padding: 8px 14px; cursor: pointer; }
+  .mp-item:hover { background: var(--wash); }
+  .mp-item.del { color: var(--danger); border-color: #f0c9c4; }
+  .mp-item.del:hover { background: #fdf0ee; }
 
-                <small class="text-muted">
-                    {{post.timestamp}}
-                </small>
+  /* post body */
+  .mp-title { margin: 18px 0 6px; font-size: 20px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .mp-text { margin: 18px 0 0; font-size: 15px; line-height: 1.6; color: #2b3448; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mp-title + .mp-text { margin-top: 0; }
 
-                <!--options -->
-                <p class="d-inline-flex gap-1">
-  <a class="btn" data-bs-toggle="collapse" href="#collapseExample" role="button" aria-expanded="false" aria-controls="collapseExample">
-    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16">
-  <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/>
-</svg>
-  </a>
-</p>
-<div class="collapse" id="collapseExample">
-  <div class = "small">
-    Delete
-  </div>
-   <div class="small">
-    Edit posts
-  </div>
-</div>
-            </div>
+  /* applicants */
+  .mp-apps { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .mp-toggle { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--navy); border-radius: 10px; background: var(--navy); color: #fff; font: 600 14px 'Inter', sans-serif; cursor: pointer; }
+  .mp-toggle:hover { filter: brightness(1.25); }
+  .mp-toggle .n { background: #fff; color: var(--navy); border-radius: 999px; min-width: 22px; height: 22px; padding: 0 7px; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+  .mp-toggle .chev { transition: transform .2s; }
+  .mp-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .mp-none { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 
-        </div>
-        <hr>
+  .mp-list { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .mp-app { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .mp-app:last-child { border-bottom: 0; }
+  .mp-app img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; border: 1px solid var(--line); }
+  .mp-app-info { flex: 1; min-width: 140px; }
+  .mp-app-name { font-size: 14px; font-weight: 600; }
+  .mp-app-skills { display: block; font-size: 12px; color: var(--muted); }
+  .mp-actions { display: flex; gap: 8px; }
+  .mp-actions form { margin: 0; }
+  .mp-btn { height: 36px; padding: 0 14px; border-radius: 8px; font: 600 13px 'Inter', sans-serif; cursor: pointer; background: #fff; }
+  .mp-btn.msg { border: 1px solid var(--navy); color: var(--navy); }
+  .mp-btn.msg:hover { background: var(--wash); }
+  .mp-btn.rm { border: 1px solid var(--danger); color: var(--danger); }
+  .mp-btn.rm:hover { background: #fdf0ee; }
 
-        <!-- Post -->
-        <p class="mb-3">
-            {{post.content}}
-        </p>
+  .mp a:focus-visible, .mp button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .mp-toggle .chev { transition: none; } }
+</style>
 
-       {% if post.applicants %}
-        <!-- Applicants -->
-         <b><hr></b>
-        <button class="btn btn-outline-primary btn-sm"
-                data-bs-toggle="collapse"
-                data-bs-target="#applicants"  style="background-color: navy; color: white;">
-            Applicants {{ post.applicants | length}}
-        </button>
-        {% for applicant in post.applicants %}
+<div class="mp">
+  {% if message %}<h1>{{ message }}</h1>{% endif %}
 
-        <div class="collapse mt-3" id="applicants">
+  {% for post in posts %}
+  {# ids are built from loop.index, so each post opens its own menu and applicants #}
+  <article class="mp-card">
 
-            <!-- Applicant -->
-            <div class="row align-items-center border-bottom py-2">
-<!--img-->
-                <div class="col-auto">
-
-                    <a href="/profile_red/{{ applicant.url_token }}">
-                    <img src="/get_img/{{ applicant.url_token }}"
-                         class="rounded-circle"
-                         width="40"
-                         height="40">
-                    </a>
-                </div>
-<!--img end here-->
-                <div class="col">
-                    <div class="fw-semibold">
-                         {{ applicant.name }} {{ applicant.surname }}
-                    </div>
-
-                    <small class="text-muted">
-                      {{ applicant.Skills if applicant.Skills else '' }}
-                    </small>
-                </div>
-
-                <div class="col-auto d-flex gap-1">
-                    <form action = "/send/{{applicant.url_token}}" method = "get" >
-                    <button class="btn btn-primary btn-sm">Message</button>
-                    </form>
-                    <form action="/remove" method="post">
-                        <input type="text" name = 'token2' hidden value="{{ applicant.url_token }}">
-                        <input type="text" name="post_id" hidden value="{{ post.post_token }}">
-                        <input type="text" name = "token1" hidden value="{{ session['url_token'] }}">
-                        <input type = "text" name = "differentiator" hidden value = "{{ APPLICANT_DIFF }}">
- 
-                    <button class="btn btn-danger btn-sm">Remove</button>
-                    </form>
-                </div>
-
-            </div>
-      {% endfor %}
-
-      {% else %}
-      <hr>
-      <b><div> No applicants </div></b>
-      {% endif %}
-        </div>
+    <!-- Post owner -->
+    <div class="mp-head">
+      <a class="mp-av" href="/profile_red/{{ session['url_token'] }}">
+        <img src="/get_img/{{ session['url_token'] }}" alt="Owner">
+      </a>
+      <div class="mp-who">
+        <div class="mp-name">{{ post.name }} {{ post.surname }}</div>
+        <small class="mp-time">{{ post.timestamp }}</small>
+      </div>
+      <button class="mp-dots" type="button" data-bs-toggle="collapse" data-bs-target="#menu-{{ loop.index }}"
+              aria-expanded="false" aria-controls="menu-{{ loop.index }}" aria-label="Post options">
+        <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/></svg>
+      </button>
     </div>
+
+    <div class="collapse" id="menu-{{ loop.index }}">
+      <div class="mp-menu">
+        <!-- TODO: connect these to your edit and delete routes -->
+        <button type="button" class="mp-item">Edit post</button>
+        <button type="button" class="mp-item del">Delete</button>
+      </div>
+    </div>
+
+    <!-- Post -->
+    {% if post.title %}<h2 class="mp-title">{{ post.title }}</h2>{% endif %}
+    <p class="mp-text">{{ post.content }}</p>
+
+    {% if post.applicants %}
+    <!-- Applicants -->
+    <div class="mp-apps">
+      <button class="mp-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#applicants-{{ loop.index }}"
+              aria-expanded="false" aria-controls="applicants-{{ loop.index }}">
+        Applicants <span class="n">{{ post.applicants | length }}</span>
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      <div class="collapse" id="applicants-{{ loop.index }}">
+        <div class="mp-list">
+          {% for applicant in post.applicants %}
+          <div class="mp-app">
+            <a href="/profile_red/{{ applicant.url_token }}">
+              <img src="/get_img/{{ applicant.url_token }}" alt="">
+            </a>
+            <div class="mp-app-info">
+              <div class="mp-app-name">{{ applicant.name }} {{ applicant.surname }}</div>
+              <small class="mp-app-skills">{{ applicant.Skills if applicant.Skills else '' }}</small>
+            </div>
+
+            <div class="mp-actions">
+              <form action="/send/{{ applicant.url_token }}" method="get">
+                <button class="mp-btn msg">Message</button>
+              </form>
+              <form action="/remove" method="post">
+                <input type="hidden" name="token2" value="{{ applicant.url_token }}">
+                <input type="hidden" name="post_id" value="{{ post.post_token }}">
+                <input type="hidden" name="token1" value="{{ session['url_token'] }}">
+                <input type="hidden" name="differentiator" value="{{ APPLICANT_DIFF }}">
+                <button class="mp-btn rm">Remove</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p class="mp-none">No applicants</p>
+    {% endif %}
+
+  </article>
+  {% endfor %}
 </div>
-
-{% endfor %}
-
 {% endblock %}
