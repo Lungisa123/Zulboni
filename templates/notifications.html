@@ -1,16 +1,86 @@
 {% extends "layout.html" %}
 
 {% block title %}
-    notifications
+    Notifications
 {% endblock %}
 
 {% block main %}
- Notifications 
-<hr>
-{{message}}
-{% for applicant in applicants %}
-<div>
-    {{applicant.name}} {{applicant.surname}} is interested on your post
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root { --navy: #131b2e; --muted: #5b6477; --line: #d3d8e2; --wash: #f1f3f8; }
+  html, body { background: #fff !important; min-height: 100vh; }
+
+  .nt { max-width: 680px; margin: 0 auto; padding: 40px 16px 80px; font-family: 'Inter', sans-serif; color: var(--navy); text-align: left; }
+  .nt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .nt-head h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+  .nt-count { font-size: 14px; color: var(--muted); }
+
+  .nt-note { margin: 0 0 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--wash); font-size: 15px; }
+
+  .nt-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .nt-row { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: #fff; border-bottom: 1px solid var(--line); transition: background .15s; }
+  .nt-row:last-child { border-bottom: 0; }
+  .nt-row.is-link:hover, .nt-row.is-link:focus-within { background: var(--wash); }
+
+  .nt-av { flex-shrink: 0; width: 48px; height: 48px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .nt-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .nt-text { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .nt-text strong { color: var(--navy); font-weight: 600; }
+  .nt-text a { color: inherit; text-decoration: none; }
+  .nt-text a::after { content: ""; position: absolute; inset: 0; } /* whole row is clickable */
+  .nt-text a:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+
+  .nt-go { flex-shrink: 0; color: var(--navy); opacity: .45; transition: transform .15s, opacity .15s; }
+  .nt-row.is-link:hover .nt-go { opacity: 1; transform: translateX(3px); }
+
+  .nt-empty { border: 1px solid var(--line); border-radius: 12px; padding: 56px 24px; text-align: center; }
+  .nt-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+  .nt-empty p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { .nt-row, .nt-go { transition: none; } }
+</style>
+
+<div class="nt">
+  <div class="nt-head">
+    <h1>Notifications</h1>
+    {% if applicants %}
+    <span class="nt-count">{{ applicants|length }} {{ 'update' if applicants|length == 1 else 'updates' }}</span>
+    {% endif %}
+  </div>
+
+  {% if message %}<p class="nt-note" role="status">{{ message }}</p>{% endif %}
+
+  {% if applicants %}
+  <ul class="nt-list">
+    {% for applicant in applicants %}
+    <li class="nt-row{% if applicant.url_token %} is-link{% endif %}">
+      <span class="nt-av" aria-hidden="true">
+        {% if applicant.url_token %}
+        <img src="/get_img/{{ applicant.url_token }}" alt="">
+        {% else %}
+        {{ applicant.name[0] | upper }}
+        {% endif %}
+      </span>
+      <p class="nt-text">
+        {% if applicant.url_token %}
+        <a href="/profile_red/{{ applicant.url_token }}"><strong>{{ applicant.name }} {{ applicant.surname }}</strong> is interested in your post</a>
+        {% else %}
+        <strong>{{ applicant.name }} {{ applicant.surname }}</strong> is interested in your post
+        {% endif %}
+      </p>
+      {% if applicant.url_token %}
+      <svg class="nt-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="nt-empty">
+    <h2>No notifications yet</h2>
+    <p>When someone is interested in your post, it will show up here.</p>
+  </div>
+  {% endif %}
 </div>
-{% endfor %}
 {% endblock %}

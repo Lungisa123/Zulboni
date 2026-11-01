@@ -1,106 +1,158 @@
 {% extends "layout.html" %}
 
 {% block title %}
-    profile
+    Edit profile
 {% endblock %}
 
 {% block main %}
-{%if dict%}
-<section class="body" style="background-color: #eee;">
-  <div class="container py-5">
-    <div class="row">
+{% if dict %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-      <div class="col-lg-4">
-        <div class="card mb-4">
-          <div class="card-body text-center">
-            <img src="/get_img/{{session['url_token']}}"
-                 alt="profile pic"
-                 class="rounded-circle img-fluid"
-                 style="width: 150px; height:150px; border-radius:50%">
+  :root { --navy: #131b2e; --muted: #5b6477; --line: #d3d8e2; --wash: #f1f3f8; --danger: #b42318; }
+  html, body { background: #fff !important; min-height: 100vh; }
 
-            <h5 class="my-3">Change Profile Picture</h5>
-              <form action = "/pic" method = "post" enctype="multipart/form-data" >
-             <input type = "file" name = "img" accept="image/jpeg, image/jpg, image/png, image/webp">
-            <button  style="background-color: navy;" class="btn btn-primary w-100" type = "submit">Upload</button>  
-         </form>
+  .ep { max-width: 920px; margin: 0 auto; padding: 40px 16px 96px; font-family: 'Inter', sans-serif; color: var(--navy); text-align: left; }
+  .ep h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+  .ep-sub { margin: 0 0 28px; font-size: 15px; color: var(--muted); }
+
+  .ep-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .ep-card { border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+  .ep-card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+  .ep-desc { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
+
+  /* photo */
+  .ep-photo { position: sticky; top: 24px; text-align: center; }
+  .ep-photo img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); display: block; margin: 0 auto 20px; }
+  .ep-photo form { display: flex; flex-direction: column; gap: 10px; }
+  .ep-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .ep-fname { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; min-height: 18px; }
+
+  /* fields */
+  .ep-form { display: flex; flex-direction: column; gap: 22px; }
+  .ep-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ep-field { display: flex; flex-direction: column; gap: 6px; }
+  .ep-field label { font-size: 14px; font-weight: 600; margin: 0; }
+  .ep-field label small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .ep-field input, .ep-field textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    padding: 12px 14px; font: 400 16px 'Inter', sans-serif; color: var(--navy); outline: none; box-shadow: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .ep-field input { height: 46px; padding-top: 0; padding-bottom: 0; }
+  .ep-field textarea { line-height: 1.55; resize: vertical; min-height: 110px; }
+  .ep-field input:focus, .ep-field textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(19,27,46,.12); }
+  .ep-field input::placeholder, .ep-field textarea::placeholder { color: #8a93a6; }
+
+  .ep-btn, .ep-btn-line {
+    display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px; border-radius: 10px; cursor: pointer;
+    font: 600 15px 'Inter', sans-serif; transition: filter .15s, background .15s;
+  }
+  .ep-btn { border: 1px solid var(--navy); background: var(--navy); color: #fff; }
+  .ep-btn:hover { filter: brightness(1.25); }
+  .ep-btn:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+  .ep-btn-line { border: 1px solid var(--navy); background: #fff; color: var(--navy); }
+  .ep-btn-line:hover { background: var(--wash); }
+  .ep-file:focus-visible + .ep-btn-line, .ep-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+  .ep-save { align-self: flex-start; min-width: 160px; }
+
+  .error { margin: 0; font-size: 14px; color: var(--danger); }
+
+  @media (prefers-reduced-motion: reduce) { .ep-btn, .ep-btn-line, .ep-field input, .ep-field textarea { transition: none; } }
+  @media (max-width: 760px) {
+    .ep-grid { grid-template-columns: 1fr; }
+    .ep-photo { position: static; }
+  }
+  @media (max-width: 520px) { .ep-row { grid-template-columns: 1fr; } .ep-save { width: 100%; } }
+</style>
+
+<div class="ep">
+  <h1>Edit profile</h1>
+  <p class="ep-sub">Update how you appear to people on Zulboni.</p>
+
+  <div class="ep-grid">
+
+    <!-- Profile picture -->
+    <section class="ep-card ep-photo" aria-labelledby="h-photo">
+      <h2 id="h-photo">Profile picture</h2>
+      <p class="ep-desc">JPG, PNG or WebP.</p>
+      <img id="ep-preview" src="/get_img/{{ session['url_token'] }}" alt="Your profile picture">
+      <form action="/pic" method="post" enctype="multipart/form-data">
+        <input class="ep-file" id="img" type="file" name="img" accept="image/jpeg, image/jpg, image/png, image/webp">
+        <label class="ep-btn-line" for="img">Choose photo</label>
+        <p class="ep-fname" id="ep-fname"></p>
+        <button class="ep-btn" id="ep-upload" type="submit">Upload</button>
+      </form>
+      {% if message3 %}<p class="error" role="alert" style="margin-top:12px">{{ message3 }}</p>{% endif %}
+    </section>
+
+    <!-- Details -->
+    <section class="ep-card" aria-labelledby="h-details">
+      <h2 id="h-details">Details</h2>
+      <p class="ep-desc">Your name is always shown. The rest is optional.</p>
+
+      <form class="ep-form" action="/edit_profile" method="post">
+
+        <div class="ep-row">
+          <div class="ep-field">
+            <label for="name">Name</label>
+            <input id="name" name="name" placeholder="Name" type="text" value="{{ (name if name else dict.name) or '' }}" autocomplete="given-name">
           </div>
-          <div class = "error">{{message3}}</div>
-        </div>
-      </div>
-    </form>
-      <form action="/edit_profile" method ="post">
-
-      <div class="col-lg-8">
-        <div class="card mb-4">
-          <div class="card-body">
-
-            <div class="row">
-              <div class="col-sm-3">
-                <p class="mb-0">Name</p>
-              </div>
-              <div class="col-sm-9">
-                <p class="text-muted mb-0"><input name = "name" placeholder="Name" type="text" value = "{{name if name else dict.name }}"></p>
-              </div>
-            </div>
-
-            <hr>
-              <div class="row">
-              <div class="col-sm-3">
-                <p class="mb-0">Surname</p>
-              </div>
-              <div class="col-sm-9">
-                <p class="text-muted mb-0"><input  name = "surname" placeholder="Surname" type="text" value = "{{ surname if surname else dict.surname }}"></p>
-              </div>
-            </div>
-
-            <hr>
-
-
-            
-
-            <div class="row">
-              <div class="col-sm-3">
-                <p class="mb-0">Bio(optional)</p>
-              </div>
-              <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "bio" placeholder="Bio" value="{{bio if bio else dict.bio}}"></p>
-              </div>
-            </div>
-
-            <hr>
-
-            <div class="row">
-              <div class="col-sm-3">
-                <p class="mb-0">Skills(optional)</p>
-              </div>
-              <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "skills" placeholder="Skills" value="{{Skills if Skills else dict.Skills}}"></p>
-              </div>
-            </div>
-
-            <hr>
-
-            <div class="row">
-              <div class="col-sm-3">
-                <p class="mb-0">Experience(optional)</p>
-              </div>
-              <div class="col-sm-9">
-                <p class="text-muted mb-0"> <input type="text" name = "my_work" placeholder="My work" value="{{ my_work if my_work else dict.my_work}}"></p>
-              </div>
-            </div>
-
+          <div class="ep-field">
+            <label for="surname">Surname</label>
+            <input id="surname" name="surname" placeholder="Surname" type="text" value="{{ (surname if surname else dict.surname) or '' }}" autocomplete="family-name">
           </div>
-            
         </div>
-        <div class = "error"> {{messege}} </div>
-      </div>
-       <button class="btn btn-primary w-100" style="background-color: navy;" type="submit">Save</button>
 
-    </div>
+        <div class="ep-field">
+          <label for="bio">Bio <small>(optional)</small></label>
+          <textarea id="bio" name="bio" rows="4" placeholder="Tell people a little about yourself">{{ (bio if bio else dict.bio) or '' }}</textarea>
+        </div>
+
+        <div class="ep-field">
+          <label for="skills">Skills <small>(optional)</small></label>
+          <input id="skills" type="text" name="skills" placeholder="Skills" value="{{ (Skills if Skills else dict.Skills) or '' }}">
+        </div>
+
+        <div class="ep-field">
+          <label for="my_work">Experience <small>(optional)</small></label>
+          <textarea id="my_work" name="my_work" rows="4" placeholder="My work">{{ (my_work if my_work else dict.my_work) or '' }}</textarea>
+        </div>
+
+        {% if messege %}<p class="error" role="alert">{{ messege }}</p>{% endif %}
+
+        <button class="ep-btn ep-save" type="submit">Save</button>
+      </form>
+    </section>
+
   </div>
-</section>
-</form>
-{%else%}
- <h1>Something went wrong</h1>
-{%endif%}
+</div>
+
+<script>
+  (function () {
+    var file = document.getElementById('img'), img = document.getElementById('ep-preview');
+    var label = document.getElementById('ep-fname'), upload = document.getElementById('ep-upload');
+
+    // nothing to upload until a photo is chosen
+    upload.disabled = true;
+
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0];
+      upload.disabled = !f;
+      label.textContent = f ? f.name : '';
+      if (f) { img.src = URL.createObjectURL(f); }
+    });
+  })();
+</script>
+
+{% else %}
+<style>
+  .ep-wrong { max-width: 680px; margin: 0 auto; padding: 80px 16px; text-align: center; font-family: 'Inter', sans-serif; color: #131b2e; }
+  .ep-wrong h1 { font-size: 28px; font-weight: 700; margin: 0 0 8px; }
+  .ep-wrong p { color: #5b6477; font-size: 15px; margin: 0; }
+</style>
+<div class="ep-wrong">
+  <h1>Something went wrong</h1>
+  <p>We could not load your profile. Please try again.</p>
+</div>
+{% endif %}
 {% endblock %}

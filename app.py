@@ -300,7 +300,7 @@ def img_re(url_token):
 
     if not rows:
         # show default img
-        return send_from_directory('static', 'img.jpeg')
+        return send_from_directory('static', 'img.png')
 
     blob_data = rows[0]["img"]
     mimetype = rows[0]["mimetype"]
