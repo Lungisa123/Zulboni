@@ -42,15 +42,54 @@
   .zp-label{color:var(--zp-muted);font-size:.82rem;line-height:1.2}
   .zp-value{color:var(--zp-ink);font-weight:500;margin:0}
 
-  .zp-viewall{margin-left:auto;color:var(--zp-muted);text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;font-size:.95rem}
+  /* View all / Show less toggle */
+  .zp-viewall{margin-left:auto;padding:6px 4px;background:none;border:0;font-family:inherit;cursor:pointer;color:var(--zp-muted);text-decoration:none;display:inline-flex;align-items:center;gap:.35rem;font-size:.95rem}
   .zp-viewall:hover{color:var(--zp-ink)}
+  .zp-viewall:focus-visible{outline:2px solid var(--zp-ink);outline-offset:2px;border-radius:6px}
+  .zp-viewall svg{transition:transform .2s}
+  .zp-viewall[aria-expanded="true"] svg{transform:rotate(-90deg)}
 
+  /* Gallery: first 3 show by default, the rest appear when expanded */
   .zp-work{display:grid;grid-template-columns:1fr 1.07fr 1.12fr;gap:1rem}
-  .zp-work-img{width:100%;height:192px;object-fit:cover;border-radius:.9rem;background:#e3e7ee;display:block}
+  .zp-work.is-open{grid-template-columns:repeat(3,1fr)}
+  .zp-work-item{display:block;padding:0;border:0;background:none;border-radius:.9rem;overflow:hidden;cursor:zoom-in;line-height:0}
+  .zp-work-item:focus-visible{outline:2px solid var(--zp-ink);outline-offset:3px}
+  .zp-work-img{width:100%;height:192px;object-fit:cover;border-radius:.9rem;background:#e3e7ee;display:block;transition:transform .25s}
+  .zp-work-item:hover .zp-work-img{transform:scale(1.03)}
+  .zp-work:not(.is-open) .zp-extra{display:none}
+  .zp-work.is-open .zp-extra{animation:zpFade .3s ease both}
+  @keyframes zpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Lightbox */
+  .zp-lb{position:fixed;inset:0;z-index:2000;background:rgba(8,12,22,.95);display:none;touch-action:pan-y}
+  .zp-lb.is-open{display:block}
+  .zp-lb-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:72px 88px}
+  .zp-lb-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:.5rem;user-select:none;-webkit-user-drag:none}
+  .zp-lb-img.from-right{animation:zpLbR .25s ease both}
+  .zp-lb-img.from-left{animation:zpLbL .25s ease both}
+  @keyframes zpLbR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+  @keyframes zpLbL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+  .zp-lb-btn{position:absolute;z-index:2;width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+  .zp-lb-btn:hover{background:rgba(255,255,255,.24)}
+  .zp-lb-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .zp-lb-close{top:16px;right:16px}
+  .zp-lb-prev{left:20px;top:50%;margin-top:-24px}
+  .zp-lb-next{right:20px;top:50%;margin-top:-24px}
+  .zp-lb-count{position:absolute;z-index:2;top:28px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;opacity:.85}
+  .zp-lb.is-single .zp-lb-prev,.zp-lb.is-single .zp-lb-next,.zp-lb.is-single .zp-lb-count{display:none}
+
+  @media (prefers-reduced-motion:reduce){
+    .zp-work.is-open .zp-extra,.zp-lb-img.from-right,.zp-lb-img.from-left{animation:none}
+    .zp-work-img,.zp-viewall svg{transition:none}
+  }
   @media (max-width:575.98px){
-    .zp-work{grid-template-columns:1fr 1fr}
-    .zp-work .zp-work-img:last-child{display:none}
+    .zp-work,.zp-work.is-open{grid-template-columns:1fr 1fr}
+    .zp-work:not(.is-open) .zp-work-item:nth-child(3){display:none}
     .zp-avatar{width:120px;height:120px;margin-top:-60px}
+    .zp-lb-stage{padding:72px 12px}
+    .zp-lb-prev,.zp-lb-next{top:auto;bottom:24px;margin-top:0}
+    .zp-lb-prev{left:calc(50% - 60px)}
+    .zp-lb-next{right:calc(50% - 60px)}
   }
 </style>
 
@@ -121,21 +160,40 @@
 
       <!-- My work -->
       <div class="col-lg-8">
+
+        {# Placeholder pictures from the web for now.
+           Later: build this list from the user's real works (their image URLs). #}
+        {% set works = [
+          'https://picsum.photos/seed/zulboni-work-1/600/450',
+          'https://picsum.photos/seed/zulboni-work-2/600/450',
+          'https://picsum.photos/seed/zulboni-work-3/600/450',
+          'https://picsum.photos/seed/zulboni-work-4/600/450',
+          'https://picsum.photos/seed/zulboni-work-5/600/450',
+          'https://picsum.photos/seed/zulboni-work-6/600/450',
+          'https://picsum.photos/seed/zulboni-work-7/600/450',
+          'https://picsum.photos/seed/zulboni-work-8/600/450',
+          'https://picsum.photos/seed/zulboni-work-9/600/450'
+        ] %}
+
         <div class="zp-card p-4">
           <div class="zp-card-head">
             <svg class="zp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
             <h5>My work</h5>
-            <a href="#" class="zp-viewall">View all
+            {% if works|length > 3 %}
+            <button type="button" class="zp-viewall" id="zp-viewall" aria-expanded="false" aria-controls="zp-work">
+              <span id="zp-viewall-text">View all</span>
               <svg style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
+            </button>
+            {% endif %}
           </div>
 
-          {# Placeholder pictures from the web for now.
-             Later: loop over the user's real works and use their image URLs instead. #}
-          <div class="zp-work">
-            <img class="zp-work-img" loading="lazy" src="https://picsum.photos/seed/zulboni-work-1/600/450" alt="Sample work 1">
-            <img class="zp-work-img" loading="lazy" src="https://picsum.photos/seed/zulboni-work-2/600/450" alt="Sample work 2">
-            <img class="zp-work-img" loading="lazy" src="https://picsum.photos/seed/zulboni-work-3/600/450" alt="Sample work 3">
+          <div class="zp-work" id="zp-work">
+            {% for w in works %}
+            <button type="button" class="zp-work-item{% if loop.index > 3 %} zp-extra{% endif %}"
+                    data-full="{{ w | replace('/600/450', '/1600/1200') }}" aria-label="Open work {{ loop.index }}">
+              <img class="zp-work-img" loading="lazy" src="{{ w }}" alt="Work {{ loop.index }}" draggable="false">
+            </button>
+            {% endfor %}
           </div>
         </div>
       </div>
@@ -198,6 +256,23 @@
   </div>
 </div>
 
+<!-- Work viewer: click the arrows, use the arrow keys, or swipe -->
+<div class="zp-lb" id="zp-lb" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
+  <div class="zp-lb-count" id="zp-lb-count" aria-live="polite"></div>
+  <button type="button" class="zp-lb-btn zp-lb-close" id="zp-lb-close" aria-label="Close">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <button type="button" class="zp-lb-btn zp-lb-prev" id="zp-lb-prev" aria-label="Previous image">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+  </button>
+  <div class="zp-lb-stage" id="zp-lb-stage">
+    <img class="zp-lb-img" id="zp-lb-img" alt="" draggable="false">
+  </div>
+  <button type="button" class="zp-lb-btn zp-lb-next" id="zp-lb-next" aria-label="Next image">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+</div>
+
 <script>
   document.getElementById('wf').addEventListener('change', function () {
     var f = this.files[0], p = document.getElementById('wprev');
@@ -206,5 +281,110 @@
     p.src = URL.createObjectURL(f);
     p.classList.remove('d-none');
   });
+</script>
+
+<script>
+  (function () {
+    var grid = document.getElementById('zp-work');
+    if (!grid) return;
+    var items = Array.prototype.slice.call(grid.querySelectorAll('.zp-work-item'));
+    if (!items.length) return;
+
+    /* View all / Show less */
+    var toggle = document.getElementById('zp-viewall');
+    var toggleText = document.getElementById('zp-viewall-text');
+    if (toggle) {
+      toggle.addEventListener('click', function () {
+        var open = grid.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open);
+        toggleText.textContent = open ? 'Show less' : 'View all';
+      });
+    }
+
+    /* Viewer */
+    var lb = document.getElementById('zp-lb');
+    var stage = document.getElementById('zp-lb-stage');
+    var img = document.getElementById('zp-lb-img');
+    var count = document.getElementById('zp-lb-count');
+    var btnPrev = document.getElementById('zp-lb-prev');
+    var btnNext = document.getElementById('zp-lb-next');
+    var btnClose = document.getElementById('zp-lb-close');
+    var cur = 0, opener = null, startX = null, startY = null, swiped = false;
+
+    function wrap(i) { return (i + items.length) % items.length; }
+
+    function show(i, dir) {
+      cur = wrap(i);
+      img.classList.remove('from-left', 'from-right');
+      void img.offsetWidth; // restart the slide animation
+      img.src = items[cur].getAttribute('data-full');
+      img.alt = items[cur].querySelector('img').alt;
+      if (dir) img.classList.add(dir > 0 ? 'from-right' : 'from-left');
+      count.textContent = (cur + 1) + ' / ' + items.length;
+      [cur + 1, cur - 1].forEach(function (n) { // preload the neighbours
+        new Image().src = items[wrap(n)].getAttribute('data-full');
+      });
+    }
+
+    function openViewer(i) {
+      opener = items[i];
+      lb.classList.toggle('is-single', items.length < 2);
+      show(i, 0);
+      lb.classList.add('is-open');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      btnClose.focus();
+    }
+
+    function closeViewer() {
+      lb.classList.remove('is-open');
+      lb.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (opener) opener.focus();
+    }
+
+    function go(step) { if (items.length > 1) show(cur + step, step); }
+
+    items.forEach(function (el, i) {
+      el.addEventListener('click', function () { openViewer(i); });
+    });
+    btnPrev.addEventListener('click', function () { go(-1); });
+    btnNext.addEventListener('click', function () { go(1); });
+    btnClose.addEventListener('click', closeViewer);
+
+    // click the dark area around the picture to close
+    lb.addEventListener('click', function (e) {
+      if (swiped) return;
+      if (e.target === lb || e.target === stage) closeViewer();
+    });
+
+    // swipe (touch) or drag (mouse) left and right
+    lb.addEventListener('pointerdown', function (e) { startX = e.clientX; startY = e.clientY; });
+    lb.addEventListener('pointerup', function (e) {
+      if (startX === null) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      startX = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true;
+        setTimeout(function () { swiped = false; }, 60);
+        go(dx < 0 ? 1 : -1);
+      }
+    });
+    lb.addEventListener('pointercancel', function () { startX = null; });
+
+    // keyboard: arrows move, Esc closes, Tab stays inside the viewer
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { closeViewer(); }
+      else if (e.key === 'ArrowRight') { go(1); }
+      else if (e.key === 'ArrowLeft') { go(-1); }
+      else if (e.key === 'Tab') {
+        e.preventDefault();
+        var order = items.length > 1 ? [btnClose, btnPrev, btnNext] : [btnClose];
+        var at = order.indexOf(document.activeElement);
+        order[(at + (e.shiftKey ? -1 : 1) + order.length) % order.length].focus();
+      }
+    });
+  })();
 </script>
 {% endblock %}
