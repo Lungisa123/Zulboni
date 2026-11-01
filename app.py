@@ -328,7 +328,10 @@ def search():
             FROM users 
             WHERE name LIKE ? 
             OR surname LIKE ? 
-            ""","%" + search + "%","%" + search + "%" )
+            OR skills LIKE ?
+            OR bio LIKE ?
+
+            ""","%" + search + "%","%" + search + "%","%" + search + "%","%" + search + "%" )
 
             for person in dict_people:
                
