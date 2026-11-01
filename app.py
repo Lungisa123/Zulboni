@@ -699,16 +699,9 @@ def remove():
     # token 3 is the post # tobe enabled
 
         post_id = request.form.get("post_id")
-        url = request.form.get("token2")   
         differintiator = request.form.get("differentiator")
-    
-        if not url:
-            return "Something went Wrong"
 
-        id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
-        id = id[0]["id"]
-
-        if not id  or not post_id or not differintiator:
+        if not post_id or not differintiator:
             return "NONSENSE"
     
         #  deleting/removing options
@@ -716,11 +709,22 @@ def remove():
                 # remove applicant
             case value if value == APPLICANT_DIFF:
 
-                #db.execute("BEGIN TRANSACTION")
+                url = request.form.get("token2")   
+
+                if not url:
+                    return "Something went Wrong"
+
+                id = db.execute("SELECT id FROM users WHERE url_token = ?",url)
+                id = id[0]["id"]
+
+                if not id:
+                    return "NONSENSE"
+
+                    #db.execute("BEGIN TRANSACTION")
 
                 db.execute("""DELETE FROM applications 
-                WHERE post_token_key = ? 
-                AND applicant_id = ?""", post_id, id)
+                    WHERE post_token_key = ? 
+                    AND applicant_id = ?""", post_id, id)
                 db.execute("UPDATE posts SET applications_count = applications_count - 1 WHERE post_token = ? ", post_id)
 
                 #db.execute("COMMIT")
@@ -729,16 +733,21 @@ def remove():
             # delete post  with everything related to it i.e. applications  
             case value if value == POST_DIFF:
     
-                    db.execute('''
-                       DELETE FROM posts
-                       USING applications
-                       WHERE posts.post_token = applications.post_token_key
-                       AND posts.post_token = ? 
-                       AND posts.owner_url_token = ?
-                    ''', 
-                    post_id, session["url_token"])
+                # 1. Delete all applications tied to this post first
+                db.execute('''
+                DELETE FROM applications 
+                WHERE post_token_key = ?
+                ''', post_id)
 
-                    return "sho"
+                # 2. Now you can safely delete the post
+                db.execute('''
+                DELETE FROM posts 
+                WHERE post_token = ? 
+                AND owner_url_token = ?
+                ''', post_id, session["url_token"])
+
+                return redirect("/my_posts")
+
             case _:
                 return "Not found",404
     else: 

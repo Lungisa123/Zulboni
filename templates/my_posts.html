@@ -91,7 +91,13 @@
       <div class="mp-menu">
         <!-- TODO: connect these to your edit and delete routes -->
         <button type="button" class="mp-item">Edit post</button>
-        <button type="button" class="mp-item del">Delete</button>
+
+        <form action="/remove" method="post">
+        <button type="submit" class="mp-item del">Delete</button>
+        <input type="hidden" name="post_id" value="{{ post.post_token }}">
+        <input type="hidden" name="token1" value="{{ session['url_token'] }}">
+        <input type="hidden" name="differentiator" value="{{ POST_DIFF }}">
+        </form>
       </div>
     </div>
 
