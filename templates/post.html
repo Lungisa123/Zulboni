@@ -1,36 +1,90 @@
-{%extends "layout.html"%}
+{% extends "layout.html" %}
+
+{% block title %}
+    Post a Job
+{% endblock %}
 
 {% block main %}
-<h2>Post a Job</h2>
-<!--tobe edited-->
-<div>
-<form action = "/post" method = "post">
-  <div>
-    <div>
-    Title
-    </div>
-  <input name="title"  required ="text" placeholder =" e.g. Gardner NEEDED" autocapitalize = "characters" autofocus>
-  </div>
-    <div>
-   Description
-   </div>
-   <textarea required name = "content_value" cols="40" rows="10" placeholder = "Description: e.g. When is the job needed? budget? Location?"></textarea>
-   <div>
-    <div>
-      Stop accepting offer after n applicants (default n = 15) (optional)
-    </div>
-   <input type = 'number' min = "1" max = "30" name = "max_applicants" placeholder="n" >
-   </div>
-   <div>
-   people within x km (default x = 5 (km)) (optional)
-   </div>
-   <input type = "number" min = "1" max = "30" name = "max_km" placeholder=" x ">
-   <hr>
-   <div>
-   <button   style= "background-color: navy; color:white;" class= "btn btn-outline-primary ms-1" type = "submit">Post</button>
-   </div>
-</form>
-</div>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-<div class = "error">{{messege}}</div>
+  :root { --navy: #131b2e; --muted: #5b6477; --line: #d3d8e2; }
+  html, body { background: #fff !important; min-height: 100vh; }
+
+  .pj { max-width: 640px; margin: 0 auto; padding: 48px 20px 80px; font-family: 'Inter', sans-serif; color: var(--navy); text-align: left; }
+  .pj h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+  .pj-sub { margin: 0 0 28px; font-size: 15px; color: var(--muted); }
+
+  .pj-card { border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 22px; }
+
+  .pj-field { display: flex; flex-direction: column; gap: 8px; }
+  .pj-field label { font-size: 14px; font-weight: 600; margin: 0; }
+  .pj-field label small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .pj-hint { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .pj-field input, .pj-field textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    padding: 12px 14px; font: 400 16px 'Inter', sans-serif; color: var(--navy); outline: none; box-shadow: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .pj-field input { height: 46px; padding-top: 0; padding-bottom: 0; }
+  .pj-field textarea { line-height: 1.55; resize: vertical; min-height: 160px; }
+  .pj-field input:focus, .pj-field textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(19,27,46,.12); }
+  .pj-field input::placeholder, .pj-field textarea::placeholder { color: #8a93a6; }
+
+  .pj-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  .pj-divider { border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
+
+  .pj-btn {
+    width: 100%; height: 48px; border: 1px solid var(--navy); border-radius: 10px; background: var(--navy); color: #fff;
+    font: 600 15px 'Inter', sans-serif; cursor: pointer; transition: filter .15s;
+  }
+  .pj-btn:hover { filter: brightness(1.25); }
+  .pj-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+  .error { margin-top: 16px; font-size: 14px; color: #b42318; }
+
+  @media (max-width: 560px) {
+    .pj-row { grid-template-columns: 1fr; }
+    .pj-card { padding: 20px; }
+  }
+</style>
+
+<div class="pj">
+  <h1>Post a job</h1>
+  <p class="pj-sub">Describe what you need and who should see it.</p>
+
+  <form class="pj-card" action="/post" method="post">
+
+    <div class="pj-field">
+      <label for="title">Title</label>
+      <input id="title" name="title" required placeholder="e.g. Gardener needed" autocapitalize="characters" autofocus>
+    </div>
+
+    <div class="pj-field">
+      <label for="content_value">Description</label>
+      <textarea id="content_value" name="content_value" rows="7" required
+        placeholder="When is the job needed? Budget? Location?"></textarea>
+    </div>
+
+    <hr class="pj-divider">
+
+    <div class="pj-row">
+      <div class="pj-field">
+        <label for="max_applicants">Maximum applicants <small>(optional)</small></label>
+        <input id="max_applicants" type="number" min="1" max="30" name="max_applicants" placeholder="15">
+        <p class="pj-hint">Stop accepting offers after n applicants. Default 15.</p>
+      </div>
+      <div class="pj-field">
+        <label for="max_km">Distance in km <small>(optional)</small></label>
+        <input id="max_km" type="number" min="1" max="30" name="max_km" placeholder="5">
+        <p class="pj-hint">Show to people within x km. Default 5.</p>
+      </div>
+    </div>
+
+    <button type="submit" class="pj-btn">Post</button>
+  </form>
+
+  {% if messege %}<div class="error" role="alert">{{ messege }}</div>{% endif %}
+</div>
 {% endblock %}

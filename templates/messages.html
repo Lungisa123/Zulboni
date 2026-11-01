@@ -3,59 +3,88 @@
 
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
 <title>Zulboni</title>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+    --navy:#131b2e;
+    --muted:#5b6477;
+    --line:#d3d8e2;
+    --wash:#f1f3f8;
+    color-scheme:light;
+}
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
-    font-family:Arial, sans-serif;
+    font-family:'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html, body{
+    height:100%;
+    background:#fff;
+    color:var(--navy);
 }
 body{
-    background:#202124;
-    color:white;
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
 }
 
-/* Header */
-
+/* Header: full width, like a messaging app */
 .chat-header{
+    flex-shrink:0;
     display:flex;
     align-items:center;
     gap:12px;
-    padding:15px 25px;
-    background:#303134;
-    border-bottom:1px solid #444;
-    font-size:20px;
-    font-weight:bold;
+    padding:12px 20px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
 }
-
 .avatar{
-    width:45px;
-    height:45px;
+    width:42px;
+    height:42px;
     border-radius:50%;
-    background:#2563eb;
+    background:var(--navy);
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
     display:flex;
     justify-content:center;
     align-items:center;
+    flex-shrink:0;
+}
+.who{
+    font-size:17px;
+    font-weight:600;
 }
 
-/* Chat messages */
+/* Messages flow on the page itself, no box */
+.scroller{
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+}
 .chat-container{
-    max-width:850px;
-    margin:20px auto 90px;
-    padding:15px;
-
+    max-width:760px;
+    margin:0 auto;
+    padding:20px 16px 12px;
+    min-height:100%;
     display:flex;
     flex-direction:column;
-    gap:12px;
+    justify-content:flex-end;
+    gap:10px;
 }
-
 .message-row{
     display:flex;
 }
-
+.message-row.tight{
+    margin-top:-6px;
+}
 .sent{
     justify-content:flex-end;
 }
@@ -63,94 +92,133 @@ body{
     justify-content:flex-start;
 }
 .bubble{
-    max-width:65%;
-    padding:12px 16px;
+    max-width:75%;
+    padding:8px 12px 6px;
     border-radius:18px;
-    box-shadow:0 3px 8px #0005;
+    font-size:15px;
+    line-height:1.4;
+    overflow-wrap:anywhere;
 }
 .sent .bubble{
-    background:#2563eb;
-    border-bottom-right-radius:5px;
+    background:var(--navy);
+    color:#fff;
 }
 .received .bubble{
-    background:#34373c;
-    border-bottom-left-radius:5px;
+    background:var(--wash);
+    color:var(--navy);
 }
-
+.sent.tail .bubble{
+    border-bottom-right-radius:4px;
+}
+.received.tail .bubble{
+    border-bottom-left-radius:4px;
+}
+.text{
+    white-space:pre-wrap;
+}
 .time{
     font-size:11px;
     opacity:.6;
-    margin-top:5px;
+    margin-top:2px;
     text-align:right;
 }
+.day{
+    align-self:center;
+    font-size:12px;
+    font-weight:500;
+    color:var(--muted);
+    background:var(--wash);
+    padding:4px 12px;
+    border-radius:999px;
+    margin:6px 0;
+}
+.empty{
+    margin:auto;
+    text-align:center;
+}
+.empty h2{
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+.empty p{
+    font-size:15px;
+    color:var(--muted);
+}
 
-/* Message box */
+/* Message bar: full width at the bottom */
 .send-box{
-    position:fixed;
-    bottom:0;
-    left:0;
-    width:100%;
-
-    padding:15px;
-
-    background:#303134;
-
+    flex-shrink:0;
+    background:#fff;
+    border-top:1px solid var(--line);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.send-inner{
+    max-width:760px;
+    margin:0 auto;
     display:flex;
-    justify-content:center;
+    align-items:flex-end;
     gap:10px;
 }
-
 textarea{
-    width:75%;
-    max-width:750px;
-
-    height:45px;
-
+    flex:1;
+    height:46px;
+    min-height:46px;
+    max-height:140px;
     resize:none;
-
-    padding:12px 15px;
-
-    border:none;
+    padding:12px 18px;
+    border:1px solid var(--line);
     outline:none;
-
-    border-radius:20px;
-
-    background:#45474d;
-    color:white;
-
+    border-radius:23px;
+    background:#fff;
+    color:var(--navy);
     font-size:15px;
+    line-height:1.4;
+    -webkit-appearance:none;
+    appearance:none;
+}
+textarea::placeholder{
+    color:#6b7385;
+}
+textarea:focus{
+    border-color:var(--navy);
+    box-shadow:0 0 0 3px rgba(19,27,46,.12);
 }
 button{
-
-    padding:0 25px;
-
-    border:none;
-
-    border-radius:20px;
-
-    background:#2563eb;
-
-    color:white;
-
+    width:46px;
+    height:46px;
+    flex-shrink:0;
+    border:0;
+    border-radius:50%;
+    background:var(--navy);
+    color:#fff;
     cursor:pointer;
-
+    display:flex;
+    align-items:center;
+    justify-content:center;
 }
 button:hover{
-    background:#1d4ed8;
+    background:#2a3552;
 }
-
+button:focus-visible{
+    outline:2px solid var(--navy);
+    outline-offset:3px;
+}
 </style>
+</head>
+
 <body>
 
 <div class="chat-header">
     <div class="avatar">
         {{ reciever[0].name[0] |upper }}
     </div>
-    {{ reciever[0].name }} {{ reciever[0].surname }}
+    <div class="who">{{ reciever[0].name }} {{ reciever[0].surname }}</div>
 </div>
 
 
-<div class="chat-container">
+<div class="scroller" id="scroller">
+<div class="chat-container" id="chat">
 
 {% if chat_history is defined %}
 
@@ -159,13 +227,8 @@ button:hover{
         <div class="message-row {% if cont.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
 
             <div class="bubble">
-
-                {{ cont.content }}
-
-                <div class="time">
-                    {{ cont.timestamp }}
-                </div>
-
+                <div class="text">{{ cont.content }}</div>
+                <div class="time">{{ cont.timestamp }}</div>
             </div>
 
         </div>
@@ -180,13 +243,8 @@ button:hover{
         <div class="message-row received">
 
             <div class="bubble">
-
-                {{ cont.content }}
-
-                <div class="time">
-                    {{ cont.timestamp }}
-                </div>
-
+                <div class="text">{{ cont.content }}</div>
+                <div class="time">{{ cont.timestamp }}</div>
             </div>
 
         </div>
@@ -196,23 +254,92 @@ button:hover{
 
 {% else %}
 
-    <h2>No messages found.</h2>
+    <div class="empty">
+        <h2>No messages found.</h2>
+        <p>Say hello to start the conversation.</p>
+    </div>
 
 {% endif %}
 
 </div>
+</div>
 
 
-<form action="/send/{{ rec_id if rec_id is defined else url_token }}" class="send-box" method="post">
+<form action="/send/{{ rec_id if rec_id is defined else url_token }}" class="send-box" method="post" id="send-form">
 
-    <textarea name="message" placeholder="Type a message..."></textarea>
+    <div class="send-inner">
+        <textarea name="message" id="message" rows="1" placeholder="Write a message" aria-label="Message"></textarea>
 
-    <button type="submit">
-        Send
-    </button>
+        <button type="submit" aria-label="Send">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
+        </button>
+    </div>
 
 </form>
 
+<script>
+  (function () {
+    var box = document.getElementById('message');
+    var form = document.getElementById('send-form');
+    var scroller = document.getElementById('scroller');
+    var chat = document.getElementById('chat');
+
+    /* Make it read like a real chat: short times, day labels, grouped bubbles */
+    var rows = Array.prototype.slice.call(chat.querySelectorAll('.message-row'));
+    var info = rows.map(function (row) {
+      var t = row.querySelector('.time');
+      var m = t && t.textContent.match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+      if (m) { t.title = t.textContent.trim(); t.textContent = m[4]; }
+      return { row: row, sent: row.classList.contains('sent'), day: m ? m[1] + '-' + m[2] + '-' + m[3] : null, date: m ? new Date(+m[1], +m[2] - 1, +m[3]) : null };
+    });
+
+    function label(d) {
+      var now = new Date(), a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var diff = Math.round((a - d) / 86400000);
+      if (diff === 0) return 'Today';
+      if (diff === 1) return 'Yesterday';
+      return d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+    }
+
+    info.forEach(function (c, i) {
+      var prev = info[i - 1], next = info[i + 1];
+      var newDay = c.day && (!prev || prev.day !== c.day);
+      if (newDay) {
+        var d = document.createElement('div');
+        d.className = 'day';
+        d.textContent = label(c.date);
+        chat.insertBefore(d, c.row);
+      }
+      var samePrev = prev && prev.sent === c.sent && !newDay;
+      var sameNext = next && next.sent === c.sent && (!next.day || next.day === c.day);
+      c.row.classList.toggle('tight', !!samePrev);
+      c.row.classList.toggle('tail', !sameNext);
+    });
+
+    // open on the latest message
+    scroller.scrollTop = scroller.scrollHeight;
+
+    // grow with the text
+    function grow() {
+      box.style.height = 'auto';
+      box.style.height = Math.min(Math.max(box.scrollHeight, 46), 140) + 'px';
+    }
+    box.addEventListener('input', grow);
+
+    // Enter sends, Shift+Enter adds a new line
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    // never send an empty message
+    form.addEventListener('submit', function (e) {
+      if (!box.value.trim()) { e.preventDefault(); box.focus(); }
+    });
+  })();
+</script>
 
 </body>
 </html>

@@ -3,33 +3,97 @@
 {% block title %}
     Zulboni
 {% endblock %}
-<!--Also show people texted-->
+
 {% block main %}
-  <!--Shows a log of people you chatted with-->
-{%if people%}
-{% for person in people %}
-<table style="margin: 10px;" >
-  <th  style="padding: 10px;" >
-  <div>
-  <a href="/profile_red/{{person.url_token}}">
-    <img src="/get_img/{{person.url_token}}" alt="Profile picture" class="img-fluid" style="width: 50px; height: 50px; border-radius: 50%;">
-  </a>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root { --navy: #131b2e; --muted: #5b6477; --line: #d3d8e2; --wash: #f1f3f8; }
+  html, body { background: #fff !important; min-height: 100vh; }
+
+  .ms { max-width: 680px; margin: 0 auto; padding: 40px 16px 80px; font-family: 'Inter', sans-serif; color: var(--navy); text-align: left; }
+  .ms-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .ms-head h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+  .ms-count { font-size: 14px; color: var(--muted); }
+
+  .ms-find {
+    width: 100%; box-sizing: border-box; height: 46px; margin-bottom: 16px; padding: 0 16px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--wash);
+    font: 400 15px 'Inter', sans-serif; color: var(--navy); outline: none; box-shadow: none;
+  }
+  .ms-find::placeholder { color: #6b7385; }
+  .ms-find:focus { background: #fff; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(19,27,46,.12); }
+
+  .ms-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .ms-row { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line); transition: background .15s; }
+  .ms-row:last-child { border-bottom: 0; }
+  .ms-row:hover { background: var(--wash); }
+  .ms-row:focus-within { background: var(--wash); }
+
+  .ms-avatar { position: relative; z-index: 2; flex-shrink: 0; display: block; line-height: 0; border-radius: 50%; }
+  .ms-avatar img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; display: block; border: 1px solid var(--line); }
+  .ms-avatar:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+  .ms-name { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; }
+  .ms-name a { color: var(--navy); text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ms-name a::after { content: ""; position: absolute; inset: 0; z-index: 1; } /* whole row opens the chat */
+  .ms-name a:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+  .ms-go { color: var(--navy); opacity: .45; flex-shrink: 0; transition: transform .15s, opacity .15s; }
+  .ms-row:hover .ms-go { opacity: 1; transform: translateX(3px); }
+
+  .ms-none { display: none; padding: 32px 0; text-align: center; color: var(--muted); font-size: 15px; }
+
+  .ms-empty { border: 1px solid var(--line); border-radius: 12px; padding: 56px 24px; text-align: center; }
+  .ms-empty h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; }
+  .ms-empty p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  @media (prefers-reduced-motion: reduce) { .ms-row, .ms-go { transition: none; } }
+</style>
+
+<div class="ms">
+{% if people %}
+  <div class="ms-head">
+    <h1>Messages</h1>
+    <span class="ms-count">{{ people|length }} {{ 'conversation' if people|length == 1 else 'conversations' }}</span>
   </div>
-  </th> 
 
-  <th style="padding: 10px; vertical-align: top; ">
-    <div>
-     <a href="/send/{{person.url_token}}" style="height: 50px; display: block; text-decoration: none;">
-     <h4>{{person.name}} {{person.surname}}</h4>
-     </a>
-     </div>
-  </th>
+  <input class="ms-find" id="ms-find" type="search" placeholder="Search conversations" aria-label="Search conversations" autocomplete="off">
 
+  <ul class="ms-list" id="ms-list">
+    {% for person in people %}
+    <li class="ms-row" data-name="{{ person.name }} {{ person.surname }}">
+      <a class="ms-avatar" href="/profile_red/{{ person.url_token }}" aria-label="View {{ person.name }} {{ person.surname }}'s profile">
+        <img src="/get_img/{{ person.url_token }}" alt="" >
+      </a>
+      <h2 class="ms-name"><a href="/send/{{ person.url_token }}">{{ person.name }} {{ person.surname }}</a></h2>
+      <svg class="ms-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="ms-none" id="ms-none">No conversations match your search.</div>
 
-</tr>
-</table>
-{%endfor%}
-{%else%}
-<h4>No Mesaages</h4>
-{%endif%}
+  <script>
+    (function () {
+      var input = document.getElementById('ms-find');
+      var rows = document.querySelectorAll('#ms-list .ms-row');
+      var none = document.getElementById('ms-none');
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase(), shown = 0;
+        rows.forEach(function (r) {
+          var hit = r.getAttribute('data-name').toLowerCase().indexOf(q) !== -1;
+          r.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        none.style.display = shown ? 'none' : 'block';
+      });
+    })();
+  </script>
+{% else %}
+  <div class="ms-head"><h1>Messages</h1></div>
+  <div class="ms-empty">
+    <h2>No messages</h2>
+    <p>People you chat with will show up here.</p>
+  </div>
+{% endif %}
+</div>
 {% endblock %}
