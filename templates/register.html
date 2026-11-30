@@ -8,7 +8,7 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap');
 
-  :root { --zb-navy: #131b2e; --zb-muted: #4a5468; }
+  :root { --zb-navy: #131b2e; --zb-muted: #4a5468; --zb-line: #d3d8e2; }
 
   /* white page, overriding the dark layout background on this page only */
   body { background: #fff !important; }
@@ -48,38 +48,60 @@
   .zb-top { text-align: right; font-size: 15px; color: var(--zb-muted); margin: 0; }
   .zb-form {
     max-width: 420px; width: 100%; align-self: center;
-    display: flex; flex-direction: column; gap: 30px;
+    display: flex; flex-direction: column; gap: 20px;
     padding: 32px 0;
   }
   .zb-eyebrow {
     font-size: 12px; font-weight: 600;
     letter-spacing: .24em; text-transform: uppercase; color: var(--zb-muted);
   }
-  .zb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .zb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .zb-field label { font-size: 13px; font-weight: 500; color: var(--zb-muted); margin: 0; }
+  .zb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .zb-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .zb-field label { font-size: 13px; font-weight: 600; color: var(--zb-navy); margin: 0; }
+
+  /* rounded boxes with a clear focus ring (matches the login page) */
   .zb-field input {
-    width: 100%; box-sizing: border-box;
-    border: 0; border-bottom: 1px solid var(--zb-navy); border-radius: 0;
-    background: transparent; padding: 10px 0 12px;
-    font: 400 18px 'Instrument Sans', sans-serif; color: var(--zb-navy);
+    width: 100%; box-sizing: border-box; height: 50px; padding: 0 16px;
+    border: 1px solid var(--zb-line); border-radius: 12px;
+    background: #fff; color: var(--zb-navy);
+    font: 400 15px 'Instrument Sans', sans-serif;
     outline: none; box-shadow: none;
+    transition: border-color .15s, box-shadow .15s;
   }
-  .zb-field input:focus { border-bottom-width: 3px; padding-bottom: 10px; }
-  .zb-field input::placeholder { color: #667085; }
+  .zb-field input:focus { border-color: var(--zb-navy); box-shadow: 0 0 0 4px rgba(19,27,46,.1); }
+  .zb-field input::placeholder { color: #8a91a1; }
+  .zb-field input.zb-bad { border-color: #b42318; }
+
+  /* Show / Hide button inside the password field */
+  .zb-pwbox { position: relative; }
+  .zb-pwbox input { padding-right: 68px; }
+  .zb-toggle {
+    position: absolute; right: 6px; top: 6px; height: 38px; padding: 0 12px;
+    border: 0; border-radius: 8px; background: transparent;
+    color: var(--zb-muted); font: 600 13px 'Instrument Sans', sans-serif; cursor: pointer;
+  }
+  .zb-toggle:hover { background: #f1f3f8; color: var(--zb-navy); }
+  .zb-hint { min-height: 16px; margin: 0; font-size: 12px; color: #b42318; }
+
   .zb-link { color: var(--zb-navy); text-decoration: underline; text-underline-offset: 4px; }
   .zb-link:hover { color: var(--zb-navy); text-decoration-thickness: 2px; }
   .zb-btn {
     display: flex; justify-content: space-between; align-items: center;
     width: 100%; min-height: 56px; padding: 0 24px;
-    border: 1px solid var(--zb-navy); border-radius: 0;
+    border: 1px solid var(--zb-navy); border-radius: 12px;
     background: var(--zb-navy); color: #fff; cursor: pointer;
     font: 600 14px 'Instrument Sans', sans-serif;
     letter-spacing: .18em; text-transform: uppercase;
     transition: letter-spacing .2s;
   }
   .zb-btn:hover { letter-spacing: .22em; }
-  .error { color: #b42318; font-size: 14px; margin-top: -14px; }
+  .zb-btn:focus-visible, .zb-toggle:focus-visible { outline: 2px solid var(--zb-navy); outline-offset: 3px; }
+
+  /* only shown when the server sends a message */
+  .zb-error {
+    padding: 11px 14px; border-radius: 10px;
+    background: #fdecec; color: #a12020; font-size: 14px;
+  }
   .zb-foot { font-size: 13px; color: var(--zb-muted); margin: 0; }
 
   @media (max-width: 760px) {
@@ -87,7 +109,7 @@
     .zb-hero { min-height: 260px; border-right: 0; border-bottom: 1px solid var(--zb-navy); }
     .zb-hero, .zb-side { padding: 32px 24px; }
   }
-  @media (max-width: 460px) { .zb-row { grid-template-columns: 1fr; gap: 30px; } }
+  @media (max-width: 460px) { .zb-row { grid-template-columns: 1fr; gap: 20px; } }
 </style>
 
 <div class="zb-split">
@@ -99,8 +121,12 @@
   <div class="zb-side">
     <p class="zb-top">Already have an account? <a class="zb-link" href="/login">Log in</a></p>
 
-    <form class="zb-form" action="/register" method="post">
+    <form class="zb-form" action="/register" method="post" id="zb-reg">
       <div class="zb-eyebrow">Sign up</div>
+
+      {% if messege %}
+      <div class="zb-error" role="alert">{{ messege }}</div>
+      {% endif %}
 
       <div class="zb-row">
         <div class="zb-field">
@@ -123,25 +149,59 @@
 
       <div class="zb-field">
         <label for="password">Password</label>
-        <input id="password" name="password" type="password" placeholder="Choose a password" required
-               autocomplete="new-password">
+        <div class="zb-pwbox">
+          <input id="password" name="password" type="password" placeholder="Choose a password" required
+                 autocomplete="new-password">
+          <button type="button" class="zb-toggle" id="zb-toggle" aria-label="Show passwords">Show</button>
+        </div>
       </div>
 
       <div class="zb-field">
         <label for="confirmation">Confirm password</label>
         <input id="confirmation" name="confirmation" type="password" placeholder="Confirm password" required
                autocomplete="new-password">
+        <p class="zb-hint" id="zb-hint" aria-live="polite"></p>
       </div>
 
       <button type="submit" class="zb-btn" id="submitBtn">
         <span>Create Account</span>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
       </button>
-
-      <div class="error">{{ messege }}</div>
     </form>
 
     <p class="zb-foot">Zulboni &#169; 2026 All rights reserved</p>
   </div>
 </div>
+
+<script>
+  (function () {
+    var form = document.getElementById('zb-reg');
+    var pw = document.getElementById('password');
+    var cf = document.getElementById('confirmation');
+    var hint = document.getElementById('zb-hint');
+    var btn = document.getElementById('zb-toggle');
+
+    // one Show/Hide button reveals both password fields
+    btn.addEventListener('click', function () {
+      var show = pw.type === 'password';
+      pw.type = cf.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', show ? 'Hide passwords' : 'Show passwords');
+    });
+
+    // warn right away if the two passwords differ
+    function check() {
+      var bad = cf.value && pw.value !== cf.value;
+      hint.textContent = bad ? "Passwords don't match." : '';
+      cf.classList.toggle('zb-bad', !!bad);
+      return !bad;
+    }
+    pw.addEventListener('input', check);
+    cf.addEventListener('input', check);
+
+    form.addEventListener('submit', function (e) {
+      if (!check()) { e.preventDefault(); cf.focus(); }
+    });
+  })();
+</script>
 {% endblock %}

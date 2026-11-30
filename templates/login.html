@@ -6,98 +6,203 @@
 
 {% block main %}
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap');
 
-  :root { --zb-navy: #0f1a2e; --zb-muted: #4a5468; }
+  :root { --zb-navy: #0f1a2e; --zb-navy2: #1a2744; --zb-muted: #4a5468; --zb-line: #d3d8e2; --zb-go: #4ade80; }
 
   /* white page, overriding the dark layout background on this page only */
   body { background: #fff !important; }
 
+  /* everything below is scoped to .zb-split so it can't leak into layout.html */
   .zb-split {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.1fr 1fr;
     min-height: 100vh;
     background: #fff;
     color: var(--zb-navy);
     font-family: 'Instrument Sans', sans-serif;
     text-align: left;
   }
+  .zb-split *, .zb-split *::before, .zb-split *::after { box-sizing: border-box; }
+
+  /* ---------- left: jobs-near-you radar ---------- */
   .zb-hero {
-    border-right: 1px solid var(--zb-navy);
+    position: relative;
+    overflow: hidden;
     padding: 48px 56px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    color: #fff;
+    background: radial-gradient(120% 90% at 20% 0%, var(--zb-navy2) 0%, var(--zb-navy) 60%);
   }
   .zb-brand {
+    margin: 0; z-index: 2;
     font-size: 14px; font-weight: 600;
     letter-spacing: .32em; text-transform: uppercase;
-    margin: 0; color: var(--zb-navy);
   }
+  .zb-radar { position: relative; flex: 1; min-height: 260px; margin: 12px -56px; }
+  .zb-ring {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 50%;
+  }
+  .zb-r1 { width: 130px; height: 130px; }
+  .zb-r2 { width: 260px; height: 260px; }
+  .zb-r3 { width: 400px; height: 400px; }
+  .zb-r4 { width: 560px; height: 560px; }
+  .zb-sweep {
+    position: absolute; left: 50%; top: 50%;
+    width: 560px; height: 560px; margin: -280px 0 0 -280px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(74,222,128,0) 0deg, rgba(74,222,128,.18) 70deg, rgba(74,222,128,0) 71deg);
+    animation: zb-spin 7s linear infinite;
+  }
+  .zb-me {
+    position: absolute; left: 50%; top: 50%;
+    width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 6px rgba(255,255,255,.18);
+  }
+  .zb-pin {
+    position: absolute; display: flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(6px);
+    font-size: 12px; font-weight: 500; white-space: nowrap;
+    animation: zb-float 5s ease-in-out infinite;
+  }
+  .zb-pin i {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--zb-go);
+    animation: zb-ping 2.2s infinite;
+  }
+  .zb-pin b { font-weight: 700; }
+  .zb-pin em { font-style: normal; opacity: .65; }
+  .zb-p1 { left: 58%; top: 22%; }
+  .zb-p2 { left: 14%; top: 36%; animation-delay: -1.5s; }
+  .zb-p3 { left: 62%; top: 68%; animation-delay: -3s; }
+  .zb-p4 { left: 20%; top: 78%; animation-delay: -2s; }
+
   .zb-hero h1 {
-    margin: 0;
+    margin: 0; z-index: 2;
     font-family: 'Instrument Serif', serif; font-weight: 400;
-    font-size: clamp(64px, 9vw, 128px);
-    line-height: .92; letter-spacing: -.02em;
-    color: var(--zb-navy);
+    font-size: clamp(48px, 6.2vw, 92px);
+    line-height: .95; letter-spacing: -.02em;
   }
+  .zb-hero p.zb-pitch {
+    margin: 16px 0 0; max-width: 400px; z-index: 2;
+    font-size: 15px; line-height: 1.55; color: rgba(255,255,255,.72);
+  }
+
+  /* ---------- right: form ---------- */
   .zb-side {
     padding: 48px 56px;
     display: flex; flex-direction: column; justify-content: space-between;
   }
   .zb-top { text-align: right; font-size: 15px; color: var(--zb-muted); margin: 0; }
   .zb-form {
-    max-width: 420px; width: 100%; align-self: center;
-    display: flex; flex-direction: column; gap: 36px;
+    max-width: 400px; width: 100%; align-self: center;
+    display: flex; flex-direction: column; gap: 22px;
   }
-  .zb-eyebrow {
-    font-size: 12px; font-weight: 600;
-    letter-spacing: .24em; text-transform: uppercase; color: var(--zb-muted);
+  .zb-form h2 {
+    margin: 0;
+    font-family: 'Instrument Serif', serif; font-weight: 400;
+    font-size: 44px; line-height: 1; letter-spacing: -.01em;
   }
-  .zb-field { display: flex; flex-direction: column; gap: 6px; }
+  .zb-sub { margin: -10px 0 6px; font-size: 15px; color: var(--zb-muted); }
+  .zb-field { display: flex; flex-direction: column; gap: 7px; }
   .zb-row { display: flex; justify-content: space-between; align-items: baseline; }
-  .zb-field label { font-size: 13px; font-weight: 500; color: var(--zb-muted); margin: 0; }
+  .zb-field label { font-size: 13px; font-weight: 600; margin: 0; color: var(--zb-navy); }
   .zb-field input {
-    width: 100%; box-sizing: border-box;
-    border: 0; border-bottom: 1px solid var(--zb-navy); border-radius: 0;
-    background: transparent; padding: 10px 0 12px;
-    font: 400 18px 'Instrument Sans', sans-serif; color: var(--zb-navy);
+    width: 100%; height: 50px; padding: 0 16px;
+    border: 1px solid var(--zb-line); border-radius: 12px;
+    background: #fff; color: var(--zb-navy);
+    font: 400 15px 'Instrument Sans', sans-serif;
     outline: none; box-shadow: none;
+    transition: border-color .15s, box-shadow .15s;
   }
-  .zb-field input:focus { border-bottom-width: 3px; padding-bottom: 10px; }
-  .zb-field input::placeholder { color: #667085; }
+  .zb-field input:focus { border-color: var(--zb-navy); box-shadow: 0 0 0 4px rgba(15,26,46,.1); }
+  .zb-field input::placeholder { color: #8a91a1; }
+  .zb-pwbox { position: relative; }
+  .zb-pwbox input { padding-right: 68px; }
+  .zb-toggle {
+    position: absolute; right: 6px; top: 6px; height: 38px; padding: 0 12px;
+    border: 0; border-radius: 8px; background: transparent;
+    color: var(--zb-muted); font: 600 13px 'Instrument Sans', sans-serif; cursor: pointer;
+  }
+  .zb-toggle:hover { background: #f1f3f8; color: var(--zb-navy); }
   .zb-link { color: var(--zb-navy); text-decoration: underline; text-underline-offset: 4px; }
   .zb-link:hover { color: var(--zb-navy); text-decoration-thickness: 2px; }
   .zb-btn {
-    display: flex; justify-content: space-between; align-items: center;
-    width: 100%; min-height: 56px; padding: 0 24px;
-    border: 1px solid var(--zb-navy); border-radius: 0;
+    display: flex; justify-content: center; align-items: center; gap: 12px;
+    width: 100%; min-height: 54px; padding: 0 24px;
+    border: 0; border-radius: 12px;
     background: var(--zb-navy); color: #fff; cursor: pointer;
-    font: 600 14px 'Instrument Sans', sans-serif;
-    letter-spacing: .18em; text-transform: uppercase;
-    transition: letter-spacing .2s;
+    font: 700 14px 'Instrument Sans', sans-serif;
+    letter-spacing: .16em; text-transform: uppercase;
+    transition: background .15s;
   }
-  .zb-btn:hover { letter-spacing: .22em; }
-  .error { color: #b42318; font-size: 14px; margin-top: -20px; }
+  .zb-btn:hover { background: #2a3552; }
+  .zb-btn svg { transition: transform .15s; }
+  .zb-btn:hover svg { transform: translateX(4px); }
+  .zb-btn:focus-visible, .zb-toggle:focus-visible { outline: 2px solid var(--zb-navy); outline-offset: 3px; }
+  .zb-error {
+    padding: 11px 14px; border-radius: 10px;
+    background: #fdecec; color: #a12020; font-size: 14px;
+  }
   .zb-foot { font-size: 13px; color: var(--zb-muted); margin: 0; }
 
-  @media (max-width: 760px) {
+  @keyframes zb-spin  { to { transform: rotate(360deg); } }
+  @keyframes zb-float { 50% { transform: translateY(-7px); } }
+  @keyframes zb-ping  { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(74,222,128,0); } }
+  @media (prefers-reduced-motion: reduce) { .zb-sweep, .zb-pin, .zb-pin i { animation: none; } }
+
+  @media (max-width: 860px) {
     .zb-split { grid-template-columns: 1fr; }
-    .zb-hero { min-height: 260px; border-right: 0; border-bottom: 1px solid var(--zb-navy); }
+    .zb-hero { padding: 28px 24px; }
+    .zb-radar { flex: none; height: 200px; min-height: 0; margin: 4px -24px; }
+    .zb-r3, .zb-r4, .zb-sweep, .zb-p3, .zb-p4 { display: none; }
+    .zb-p1 { left: 54%; top: 16%; }
+    .zb-p2 { left: 8%; top: 54%; }
+    .zb-hero h1 { font-size: 44px; }
+    .zb-side { padding: 28px 24px; gap: 28px; }
+    .zb-top { text-align: left; }
   }
 </style>
 
 <div class="zb-split">
+
   <div class="zb-hero">
     <p class="zb-brand">Zulboni</p>
-    <h1>Welcome<br>back.</h1>
+
+    <div class="zb-radar" aria-hidden="true">
+      <span class="zb-ring zb-r1"></span>
+      <span class="zb-ring zb-r2"></span>
+      <span class="zb-ring zb-r3"></span>
+      <span class="zb-ring zb-r4"></span>
+      <span class="zb-sweep"></span>
+      <span class="zb-me"></span>
+      <span class="zb-pin zb-p1"><i></i><b>Cashier needed</b><em>0.4 km</em></span>
+      <span class="zb-pin zb-p2"><i></i><b>Garden help</b><em>1.2 km</em></span>
+      <span class="zb-pin zb-p3"><i></i><b>Delivery driver</b><em>2.1 km</em></span>
+      <span class="zb-pin zb-p4"><i></i><b>Maths tutor</b><em>3.0 km</em></span>
+    </div>
+
+    <div>
+      <h1>Work that's<br>right around you.</h1>
+      <p class="zb-pitch">See jobs sorted by distance, say you're interested with one tap, and chat with the person hiring in real time.</p>
+    </div>
   </div>
 
   <div class="zb-side">
     <p class="zb-top">New here? <a class="zb-link" href="/register">Create an account</a></p>
 
     <form class="zb-form" action="/login" method="post">
-      <div class="zb-eyebrow">Log in</div>
+      <h2>Welcome back</h2>
+      <p class="zb-sub">Log in to see what's new near you.</p>
+
+      {% if messege %}
+      <div class="zb-error" role="alert">{{ messege }}</div>
+      {% endif %}
 
       <div class="zb-field">
         <label for="email">Email</label>
@@ -110,19 +215,34 @@
           <label for="password">Password</label>
           <a class="zb-link" style="font-size:13px" href="#">Forgot password?</a>
         </div>
-        <input id="password" name="password" autocomplete="off" type="password"
-               placeholder="Enter your password" required>
+        <div class="zb-pwbox">
+          <input id="password" name="password" autocomplete="off" type="password"
+                 placeholder="Enter your password" required>
+          <button type="button" class="zb-toggle" id="zb-toggle" aria-label="Show password">Show</button>
+        </div>
       </div>
 
       <button type="submit" class="zb-btn">
         <span>Log In</span>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
       </button>
-
-      <div class="error">{{ messege }}</div>
     </form>
 
     <p class="zb-foot">Zulboni &#169; 2026 All rights reserved</p>
   </div>
+
 </div>
+
+<script>
+  (function () {
+    var pw = document.getElementById('password');
+    var btn = document.getElementById('zb-toggle');
+    btn.addEventListener('click', function () {
+      var show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+  })();
+</script>
 {% endblock %}

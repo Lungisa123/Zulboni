@@ -203,6 +203,7 @@ def logout():
     return redirect("/")
 
 @app.route("/profile")
+@login_required
 def profile():
     # retrieve user info from the database
     dict_user = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
@@ -318,6 +319,7 @@ def pr2(url_token):
         return render_template("profile_2.html", person = person)
 
 @app.route("/search", methods = ["GET", "POST"])
+@login_required
 def search():
     if request.method == "POST":
         #users
@@ -445,6 +447,7 @@ def receive():
 # post
 # post jobs public.. and show them in the index page where other users can see
 @app.route("/post", methods = ["GET","POST"])
+@login_required
 def post():
     if request.method == 'POST':
         # get content from the form
@@ -510,6 +513,8 @@ def post():
 # chats
 # this shows history of people that were contacted
 @app.route("/chats")
+@login_required
+
 def chats():
 # get recipient url_token
     url_token = session['url_token']
@@ -528,6 +533,7 @@ def chats():
     
 # goal to configure profile uix such that we define who gets to see what
 @app.route("/profile_red/<url_token>")
+
 def profile_red(url_token):
     # if id  session == id then that means its the same person, hence show them profile with control
     if session["url_token"] == url_token:
@@ -661,6 +667,7 @@ def my_posts():
         return render_template("my_posts.html", message = "You have no posts yet")
 
 @app.route("/notifications")
+@login_required
 def notifications():
 
     # show user people interested in job_posts
