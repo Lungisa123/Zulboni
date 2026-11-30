@@ -19,7 +19,6 @@ body{
 }
 
 /* Header */
-
 .chat-header{
     display:flex;
     align-items:center;
@@ -30,7 +29,6 @@ body{
     font-size:20px;
     font-weight:bold;
 }
-
 .avatar{
     width:45px;
     height:45px;
@@ -46,16 +44,13 @@ body{
     max-width:850px;
     margin:20px auto 90px;
     padding:15px;
-
     display:flex;
     flex-direction:column;
     gap:12px;
 }
-
 .message-row{
     display:flex;
 }
-
 .sent{
     justify-content:flex-end;
 }
@@ -67,6 +62,8 @@ body{
     padding:12px 16px;
     border-radius:18px;
     box-shadow:0 3px 8px #0005;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
 }
 .sent .bubble{
     background:#2563eb;
@@ -76,7 +73,6 @@ body{
     background:#34373c;
     border-bottom-left-radius:5px;
 }
-
 .time{
     font-size:11px;
     opacity:.6;
@@ -90,129 +86,162 @@ body{
     bottom:0;
     left:0;
     width:100%;
-
     padding:15px;
-
     background:#303134;
-
     display:flex;
     justify-content:center;
     gap:10px;
 }
-
 textarea{
     width:75%;
     max-width:750px;
-
     height:45px;
-
     resize:none;
-
     padding:12px 15px;
-
     border:none;
     outline:none;
-
     border-radius:20px;
-
     background:#45474d;
     color:white;
-
     font-size:15px;
 }
 button{
-
     padding:0 25px;
-
     border:none;
-
     border-radius:20px;
-
     background:#2563eb;
-
     color:white;
-
     cursor:pointer;
-
 }
 button:hover{
     background:#1d4ed8;
 }
-
 </style>
+</head>
+
 <body>
 
+{% if reciever %}
 <div class="chat-header">
-    <div class="avatar">
-        {{ reciever[0].name[0] |upper }}
-    </div>
+    <div class="avatar">{{ reciever[0].name[0] | upper }}</div>
     {{ reciever[0].name }} {{ reciever[0].surname }}
 </div>
+{% endif %}
 
 
 <div class="chat-container">
 
-{% if chat_history is defined %}
+{% if chat_history %}
 
     {% for cont in chat_history %}
-
         <div class="message-row {% if cont.sender_id == session['user_id'] %}sent{% else %}received{% endif %}">
-
-            <div class="bubble">
-
-                {{ cont.content }}
-
-                <div class="time">
-                    {{ cont.timestamp }}
-                </div>
-
-            </div>
-
+            <div class="bubble">{{ cont.content }}<div class="time">{{ cont.timestamp }}</div></div>
         </div>
-
     {% endfor %}
 
-
-{% elif content is defined and content != "None" %}
+{% elif content and content != "None" %}
 
     {% for cont in content %}
-
         <div class="message-row received">
-
-            <div class="bubble">
-
-                {{ cont.content }}
-
-                <div class="time">
-                    {{ cont.timestamp }}
-                </div>
-
-            </div>
-
+            <div class="bubble">{{ cont.content }}<div class="time">{{ cont.timestamp }}</div></div>
         </div>
-
     {% endfor %}
-
 
 {% else %}
 
-    <h2>No messages found.</h2>
+    <h2 class="empty">No messages found.</h2>
 
 {% endif %}
 
 </div>
 
 
-<form action="/send/{{ rec_id if rec_id is defined else url_token }}" class="send-box" method="post">
-
-    <textarea name="message" placeholder="Type a message..."></textarea>
-
-    <button type="submit">
-        Send
-    </button>
-
+{% if rec_id is defined %}
+<form action="/send/{{ rec_id }}" data-partner="{{ rec_id }}" class="send-box" method="post">
+    <textarea name="message" placeholder="Type a message..." autofocus></textarea>
+    <button type="submit">Send</button>
 </form>
+{% endif %}
 
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+(function () {
+  var chat = document.querySelector(".chat-container");
+  var form = document.querySelector(".send-box");          // null on the inbox page
+  var PARTNER = form ? form.dataset.partner : null;        // token of the person you chat with
+
+  // add one bubble; kind is "sent" or "received"
+  function addBubble(text, timestamp, kind) {
+    var empty = chat.querySelector(".empty");
+    if (empty) empty.remove();
+
+    var row = document.createElement("div");
+    row.className = "message-row " + kind;
+
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.appendChild(document.createTextNode(text));   // plain text, never HTML
+
+    var time = document.createElement("div");
+    time.className = "time";
+    time.textContent = timestamp;
+
+    bubble.appendChild(time);
+    row.appendChild(bubble);
+    chat.appendChild(row);
+
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  // ---- receiving ----
+  var socket = io();
+
+  socket.on("new_message", function (m) {
+    if (!PARTNER) { location.reload(); return; }          // inbox page: just refresh
+    if (m.sender_token !== PARTNER) return;               // belongs to another chat
+    addBubble(m.text, m.timestamp, "received");
+  });
+
+  // ---- sending (only on a chat page) ----
+  if (form) {
+    var box = form.querySelector("textarea");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = box.value.trim();
+      if (!text) return;
+
+      fetch(form.action, {
+        method: "POST",
+        headers: { "X-Requested-With": "fetch" },
+        body: new FormData(form)
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok) {
+          addBubble(text, res.timestamp, "sent");
+          box.value = "";
+          box.focus();
+        }
+      })
+      .catch(function () {
+        alert("Message could not be sent. Please try again.");
+      });
+    });
+
+    // Enter sends, Shift+Enter adds a new line
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+
+  window.scrollTo(0, document.body.scrollHeight);
+})();
+</script>
 
 </body>
 </html>

@@ -9,10 +9,14 @@ from flask_limiter.util import get_remote_address
 from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect, render_template, request, session,url_for
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
+# instant
+from flask_socketio import SocketIO, join_room
+
 
 from helpers import login_required, haversine
 
 app = Flask(__name__)
+socketio = SocketIO(app)
 
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
@@ -318,6 +322,7 @@ def pr2(url_token):
         return render_template("profile_2.html", person = person)
 
 @app.route("/search", methods = ["GET", "POST"])
+@login_required
 def search():
     if request.method == "POST":
         #users
@@ -378,10 +383,16 @@ def search():
 
     return render_template("/search.html", message  = "Search Something")
 
+@socketio.on("connect")
+def on_connect():
+    if not session.get("url_token"):
+        return False   # refuse the connection
+    join_room(session["url_token"])
 
 # UUID (UNIVERSAL UNIQUE ID)
 # 32 random hexedecimal charcters- they are unpredictable hence we use them rather than ID i.e. this is done to increase security
 @app.route("/send/<url_token>", methods=["GET", "POST"])
+@login_required
 def send(url_token):
 
     receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
@@ -391,7 +402,9 @@ def send(url_token):
     receiver = receiver_data[0]
 
     if request.method == "POST":
-        message = request.form.get("message")
+        message = (request.form.get("message") or "").strip()
+        time_stamp = None
+
         if message:
             time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             # tobe changed
@@ -401,7 +414,20 @@ def send(url_token):
                 (content, timestamp, sender_id, recipient_url_token) 
                 VALUES (?,?,?,?)""",
                 message, time_stamp, session["user_id"], url_token )
+                # instantly show the messege to the other end
+            socketio.emit(
+            "new_message",
+            {
+               "text": message,
+               "timestamp": time_stamp,
+               "sender_token": session["url_token"],
+            },
+            to=url_token,
+            )  
            # db.execute("COMMIT")
+
+        if request.headers.get("X-Requested-With") == "fetch":
+            return {"ok": bool(message), "timestamp": time_stamp}
         return redirect(url_for("send", url_token = url_token))
 
 
@@ -507,6 +533,7 @@ def post():
 # chats
 # this shows history of people that were contacted
 @app.route("/chats")
+@login_required
 def chats():
 # get recipient url_token
     url_token = session['url_token']
@@ -744,3 +771,5 @@ def remove():
 
 # to run flask in debug mode use this command
 # flask run --debug
+if __name__ == "__main__":
+    socketio.run(app, debug=Config.DEBUG)
