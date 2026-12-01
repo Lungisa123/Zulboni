@@ -10,9 +10,11 @@ from flask import Flask, send_file,jsonify, send_from_directory,flash, redirect,
 from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
 
 app = Flask(__name__)
+socketio = SocketIO(app)
 
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
@@ -383,6 +385,11 @@ def search():
 
     return render_template("/search.html", message  = "Search Something")
 
+# open connection for logged in user   
+@socketio.on("connect")
+def on_connect():
+    if session.get("url_token"):
+        join_room(session["url_token"])
 
 # UUID (UNIVERSAL UNIQUE ID)
 # 32 random hexedecimal charcters- they are unpredictable hence we use them rather than ID i.e. this is done to increase security
@@ -396,7 +403,10 @@ def send(url_token):
     receiver = receiver_data[0]
 
     if request.method == "POST":
-        message = request.form.get("message")
+        message = (request.form.get("message") or "").strip()
+        time_stamp = None
+
+
         if message:
             time_stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             # tobe changed
@@ -406,6 +416,15 @@ def send(url_token):
                 (content, timestamp, sender_id, recipient_url_token) 
                 VALUES (?,?,?,?)""",
                 message, time_stamp, session["user_id"], url_token )
+            socketio.emit(
+               "new_message",
+                {
+                   "text": message,
+                   "timestamp": time_stamp,
+                   "sender_token": session["url_token"],
+                },
+                to=url_token,
+                )
            # db.execute("COMMIT")
         return redirect(url_for("send", url_token = url_token))
 
