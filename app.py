@@ -426,6 +426,9 @@ def send(url_token):
                 to=url_token,
                 )
            # db.execute("COMMIT")
+           # show message rather than redirecting
+            if request.headers.get("X-Requested-With") == "fetch":
+               return {"ok": bool(message), "timestamp": time_stamp}
         return redirect(url_for("send", url_token = url_token))
 
 

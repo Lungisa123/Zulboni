@@ -265,7 +265,7 @@ button:focus-visible{
 </div>
 
 
-<form action="/send/{{ rec_id if rec_id is defined else url_token }}" class="send-box" method="post" id="send-form">
+<form action="/send/{{ rec_id if rec_id is defined else url_token }}" data-partner="{{ rec_id }}" class="send-box" method="post" id="send-form">
 
     <div class="send-inner">
         <textarea name="message" id="message" rows="1" autofocus  placeholder="Write a message" aria-label="Message"></textarea>
@@ -277,7 +277,93 @@ button:focus-visible{
 
 </form>
 
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+
 <script>
+/*Messaging start here*/
+
+(function () {
+  var chat = document.querySelector(".chat-container");
+  var form = document.querySelector(".send-box");          // null on the inbox page
+  var PARTNER = form ? form.dataset.partner : null;        // token of the person you chat with
+
+  // add one bubble; kind is "sent" or "received"
+  function addBubble(text, timestamp, kind) {
+    var empty = chat.querySelector(".empty");
+    if (empty) empty.remove();
+
+    var row = document.createElement("div");
+    row.className = "message-row " + kind;
+
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.appendChild(document.createTextNode(text));   // plain text, never HTML
+
+    var time = document.createElement("div");
+    time.className = "time";
+    time.textContent = timestamp;
+
+    bubble.appendChild(time);
+    row.appendChild(bubble);
+    chat.appendChild(row);
+
+    window.scrollTo(0, document.body.scrollHeight);
+  }
+
+  // ---- receiving ----
+  var socket = io();
+
+  socket.on("new_message", function (m) {
+    if (!PARTNER) { location.reload(); return; }          // inbox page: just refresh
+    if (m.sender_token !== PARTNER) return;               // belongs to another chat
+    addBubble(m.text, m.timestamp, "received");
+  });
+
+  // ---- sending (only on a chat page) ----
+  if (form) {
+    var box = form.querySelector("textarea");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var text = box.value.trim();
+      if (!text) return;
+
+      fetch(form.action, {
+        method: "POST",
+        headers: { "X-Requested-With": "fetch" },
+        body: new FormData(form)
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.ok) {
+          addBubble(text, res.timestamp, "sent");
+          box.value = "";
+          box.focus();
+        }
+      })
+      .catch(function () {
+        alert("Message could not be sent. Please try again.");
+      });
+    });
+
+    // Enter sends, Shift+Enter adds a new line
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        form.requestSubmit();
+      }
+    });
+  }
+
+  window.scrollTo(0, document.body.scrollHeight);
+})();
+
+
+
+/*Messaging ends here*/
+
+
   (function () {
     var box = document.getElementById('message');
     var form = document.getElementById('send-form');
