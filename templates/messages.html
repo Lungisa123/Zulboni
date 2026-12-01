@@ -402,9 +402,6 @@ button:focus-visible{
       c.row.classList.toggle('tail', !sameNext);
     });
 
-    // open on the latest message
-    scroller.scrollTop = scroller.scrollHeight;
-
     // grow with the text
     function grow() {
       box.style.height = 'auto';
@@ -412,13 +409,6 @@ button:focus-visible{
     }
     box.addEventListener('input', grow);
 
-    // Enter sends, Shift+Enter adds a new line
-    box.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        form.requestSubmit();
-      }
-    });
 
     // never send an empty message
     form.addEventListener('submit', function (e) {
