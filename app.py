@@ -213,6 +213,7 @@ def profile():
     return render_template("profile.html", dict = dict_user )
 
 @app.route("/pic", methods = ["GET", "POST"])
+@login_required
 def pic():
     if request.method == "POST":
 
@@ -297,6 +298,7 @@ def pic():
 
  # retrieve imgs from the database
 @app.route("/get_img/<url_token>")
+@login_required
 def img_re(url_token):
 
     rows = db.execute("SELECT img,mimetype FROM imgs WHERE user_url_token = ?", url_token)
@@ -312,6 +314,7 @@ def img_re(url_token):
         mimetype = mimetype)
 
 @app.route("/pr2/<url_token>")
+@login_required
 def pr2(url_token):
     person = db.execute("SELECT * FROM users WHERE url_token = ?", url_token)
     if not person:
@@ -394,6 +397,7 @@ def on_connect():
 # UUID (UNIVERSAL UNIQUE ID)
 # 32 random hexedecimal charcters- they are unpredictable hence we use them rather than ID i.e. this is done to increase security
 @app.route("/send/<url_token>", methods=["GET", "POST"])
+@login_required
 def send(url_token):
 
     receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
@@ -623,6 +627,7 @@ def edit_profile():
         return render_template("edit_profile.html", dict = dict_per)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
+@login_required
 def apply():
     #get post id
     post_id = request.form.get("post_id")
@@ -654,6 +659,7 @@ def apply():
         return redirect("/")
    
 @app.route("/my_posts", methods = ["GET"])
+@login_required
 def my_posts():
      # select post posted by user
      # also all people who applied to thos posts
@@ -717,6 +723,7 @@ def notifications():
 
 # remove user from applicants/ delete post
 @app.route("/remove", methods = ["POST"])
+@login_required
 def remove():
 
     # check if user has the right to delete/ owns contend being deleted
