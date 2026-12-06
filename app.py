@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
-from formz import login, register
+from formz import sign_in, sign_up
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -20,6 +20,8 @@ socketio = SocketIO(app)
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
+
+app.config["SECRET_KEY"] = "Temporary-development-key-as-usual"
 
 #  limit account creations to 5 per hour to prevent abuse
 limiter = Limiter(key_func = get_remote_address, app = app)
@@ -77,7 +79,7 @@ def index():
 @limiter.limit("5 per hour")
 def register():
     """Register user"""
-    form = register()
+    form = sign_up()
 
     if request.method == "POST":
 
@@ -134,7 +136,7 @@ def login():
     session.clear()
     
     # form
-    form = login()
+    form = sign_in()
    
     # User reached route via POST (as by submitting a form via POST)
     if request.method == "POST":

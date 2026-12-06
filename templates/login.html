@@ -197,6 +197,7 @@
     <p class="zb-top">New here? <a class="zb-link" href="/register">Create an account</a></p>
 
     <form class="zb-form" action="/login" method="post">
+      {{ form.hidden_tag() }}
       <h2>Welcome back</h2>
       <p class="zb-sub">Log in to see what's new near you.</p>
 
@@ -206,6 +207,7 @@
 
       <div class="zb-field">
         <label for="email">Email</label>
+        
         <input autofocus id="email" name="email" type="email" placeholder="name@example.com"
                value="{{ email if email else '' }}" required>
       </div>

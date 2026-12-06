@@ -1,17 +1,18 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField,SubmitField
 from wtforms.validators import DataRequired, Email, Length, NumberRange,EqualTo
+from flask_wtf.file import FileField, FileAllowed, FileRequired
 
 # login class
-class login(FlaskForm):
+class sign_in(FlaskForm):
     email = StringField('email', validators=[DataRequired(),
-    Email,Length(max = 254)])
+    Email(),Length(max = 254)])
 
-    password = StringField('Password', validators=[DataRequired()
+    password = StringField('Password', validators=[DataRequired(),
     Length(min=8)])
 
 # register class
-class register(login):
+class sign_up(sign_in):
     name  = StringField('Name', validators=[DataRequired()])
     surname = StringField('Surname', validators=[DataRequired()])
     confirm_password = StringField('Confirm Password', validators=[DataRequired(), EqualTo('password'), Length(min = 8)])
@@ -21,7 +22,7 @@ class register(login):
 class upload_photo(FlaskForm):
     upload = FileField('Upload image', validators=[
         FileRequired(),
-        FileAllowed(images, 'Images only!')
+        FileAllowed("images", 'Images only!')
     ])
 
 # messaging class
@@ -30,16 +31,16 @@ class message(FlaskForm):
 
 # post(job) class
 class post(FlaskForm):
-    title = StringFiled('Title', Validators = [DataRequired()])
+    title = StringField('Title', Validators = [DataRequired()])
     content = StringField("Description", validators = [DataRequired()])
     max_candidates = IntegerField('Max Candidates', validators = [NumberRange(min=1, max= 30, message="Number must be between 1 and 30.")])
     max_km = IntegerField('Max Kilometers', validators = [NumberRange(min=1, max= 30, message="Number must be between 1 and 30.")])
 
 # to be edited
 class edit_profile(FlaskForm):
-    name = StringFiled(validators = [DataRequired()])
+    name = StringField(validators = [DataRequired()])
     surname = StringField(validators = [DataRequired()])
     bio = StringField()
-    my_skills = StringFiled()
+    my_skills = StringField()
 
 
