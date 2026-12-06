@@ -160,7 +160,7 @@ body{
     align-items:flex-end;
     gap:10px;
 }
-textarea{
+.awe{
     flex:1;
     height:46px;
     min-height:46px;
@@ -177,10 +177,10 @@ textarea{
     -webkit-appearance:none;
     appearance:none;
 }
-textarea::placeholder{
+.awe::placeholder{
     color:#6b7385;
 }
-textarea:focus{
+.awe:focus{
     border-color:var(--navy);
     box-shadow:0 0 0 3px rgba(19,27,46,.12);
 }
@@ -267,8 +267,10 @@ button:focus-visible{
 
 <form action="/send/{{ rec_id if rec_id is defined else url_token }}" data-partner="{{ rec_id }}" class="send-box" method="post" id="send-form">
 
+    {{ form.hidden_tag() }}
     <div class="send-inner">
-        <textarea name="message" id="message" rows="1" autofocus  placeholder="Write a message" aria-label="Message"></textarea>
+        {{ form.message( id="message", autofocus = True, placeholder="Write a message", class = "awe")}}
+
 
         <button type="submit" aria-label="Send">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>
@@ -322,7 +324,7 @@ button:focus-visible{
 
   // ---- sending (only on a chat page) ----
   if (form) {
-    var box = form.querySelector("textarea");
+    var box = form.querySelector("#message");
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();

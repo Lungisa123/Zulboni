@@ -26,7 +26,7 @@ class upload_photo(FlaskForm):
     ])
 
 # messaging class
-class message(FlaskForm):
+class messaging(FlaskForm):
     message = StringField('Type here', validators =[DataRequired()])
 
 # post(job) class
