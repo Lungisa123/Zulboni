@@ -86,13 +86,14 @@ def register():
             name = form.name.data
             surname = form.surname.data
             email = form.email.data
+            password = form.password.data
 
             # generate random UUID
             url_token = secrets.token_hex(16)
             # get tmp session
             saved_location = session.get('temp_location')
             if not saved_location:
-                return render_template("register.html",messege = "Registration failed: Location access was not verified." , name = name, surname = surname, email = email)
+                return render_template("register.html",messege = "Registration failed: Location access was not verified." , form = form ,name = name, surname = surname, email = email)
 
             lat = saved_location['lat']
             lng = saved_location['lng']
@@ -101,13 +102,13 @@ def register():
                 lat_float = float(lat)
                 lng_float = float(lng)
             except ValueError:
-                return  render_template("register.html", messege = "Invalid coordinates.")
+                return  render_template("register.html", form = form, messege = "Invalid coordinates.")
 
             if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
-               return render_template("register.html", messege = "Invalid coordinates.")
+               return render_template("register.html", form = form ,messege = "Invalid coordinates.")
         
             if lat_float == 0.0 and lng_float == 0.0:
-               return render_template("register.html", messege = "Invalid coordinates.")
+               return render_template("register.html", form = form,messege = "Invalid coordinates.")
 
             try:
                 #db.execute("BEGIN TRANSACTION")
@@ -118,9 +119,9 @@ def register():
                 #db.execute("COMMIT")
 
                 session.pop('temp_location', None)
-                return render_template("login.html")
+                return redirect("/login")
             except ValueError:
-                return render_template("register.html",messege = "Account already exists :(")
+                return render_template("register.html", form = form, messege = "Account already exists :(")
     else:
         return render_template("register.html", form = form)
 
@@ -131,43 +132,41 @@ def login():
 
     # Forget any user_id
     session.clear()
-
+    
+    # form
+    form = login()
+   
     # User reached route via POST (as by submitting a form via POST)
     if request.method == "POST":
-        # Ensure email was submitted
-        email = request.form.get("email")
-        if not email:
-            return render_template("login.html",messege = "Must provide email")
+        if form.validate_on_submit():
+            email = form.email.data
+            password = form.password.data
 
-        # Ensure password was submitted
-        elif not request.form.get("password"):
-            return render_template("login.html",messege = "Must provide password", email = email)
+            # Query database for username
+            rows = db.execute(
+                "SELECT * FROM users WHERE email = ?", email.lower()
+            )
 
-        # Query database for username
-        rows = db.execute(
-            "SELECT * FROM users WHERE email = ?", request.form.get("email").lower()
-        )
+            # Ensure username exists and password is correct
+            if len(rows) != 1 or not check_password_hash(
+                rows[0]["hash"], password
+            ):
+                return render_template("login.html",messege = "invalid email and/or password", form = form, email = email)
 
-        # Ensure username exists and password is correct
-        if len(rows) != 1 or not check_password_hash(
-            rows[0]["hash"], request.form.get("password")
-        ):
-            return render_template("login.html",messege = "invalid email and/or password", email = email)
+            # Remember which user has logged in
+            session["user_id"] = rows[0]["id"]
+            # remember the user url_token
+            session["url_token"] = rows[0]["url_token"]
 
-        # Remember which user has logged in
-        session["user_id"] = rows[0]["id"]
-        # remember the user url_token
-        session["url_token"] = rows[0]["url_token"]
+            #remember latitude and longitude
 
-        #remember latitude and longitude
+            session['latitude'] = rows[0]["latitude"]
+            session['longitude'] = rows[0]["longitude"]
 
-        session['latitude'] = rows[0]["latitude"]
-        session['longitude'] = rows[0]["longitude"]
-
-        # Redirect user to home page
-        return redirect("/")
+            # Redirect user to home page
+            return redirect("/")
     else:
-        return render_template("login.html")
+        return render_template("login.html", form = form)
 
 # logout
 @app.route("/logout")
