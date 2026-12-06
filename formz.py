@@ -1,12 +1,11 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField,SubmitField
-from wtforms.validators import DataRequired, regexp, Length, NumberRange
+from wtforms.validators import DataRequired, Email, Length, NumberRange
 
 # login class
 class login(FlaskForm):
     email = StringField('email', validators=[DataRequired(),
-    Regexp(r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"),Length(max = 254)
-    ])
+    Email,Length(max = 254)])
 
     password = StringField('Password', validators=[DataRequired()
     Length(min=8)])
@@ -16,6 +15,7 @@ class register(login):
     name  = StringField('Name', validators=[DataRequired()])
     surname = StringField('Surname', validators=[DataRequired()])
     confirm_password = StringField('Confirm Password', validators=[DataRequired(), Length(min = 8)])
+    submit = SubmitField("Create New Account")
 
 # upload photo class
 class upload_photo(FlaskForm):
