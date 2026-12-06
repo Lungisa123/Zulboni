@@ -206,28 +206,27 @@
       {% endif %}
 
       <div class="zb-field">
-        <label for="email">Email</label>
+        <label for="email">{{ form.email.label }}</label>
         
-        <input autofocus id="email" name="email" type="email" placeholder="name@example.com"
-               value="{{ email if email else '' }}" required>
+
+        {{ form.email( id = "email", placeholder = "name@example.com", value = email if email else '' ) }}
       </div>
 
       <div class="zb-field">
         <div class="zb-row">
-          <label for="password">Password</label>
+          <label for="password"> {{ form.password.label }}</label>
           <a class="zb-link" style="font-size:13px" href="#">Forgot password?</a>
         </div>
         <div class="zb-pwbox">
-          <input id="password" name="password" autocomplete="off" type="password"
-                 placeholder="Enter your password" required>
+
+          {{ form.password(autofocus = true, id = "password", placeholder = "Enter your password" )}}
+
           <button type="button" class="zb-toggle" id="zb-toggle" aria-label="Show password">Show</button>
         </div>
       </div>
 
-      <button type="submit" class="zb-btn">
-        <span>Log In</span>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
-      </button>
+        <span>{{ form.submit.label }}</span>
+        {{form.submit(class="zb-btn")}}
     </form>
 
     <p class="zb-foot">Zulboni &#169; 2026 All rights reserved</p>

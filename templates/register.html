@@ -122,6 +122,7 @@
     <p class="zb-top">Already have an account? <a class="zb-link" href="/login">Log in</a></p>
 
     <form class="zb-form" action="/register" method="post" id="zb-reg">
+      {{ form.hidden_tag() }}
       <div class="zb-eyebrow">Sign up</div>
 
       {% if messege %}
@@ -130,43 +131,42 @@
 
       <div class="zb-row">
         <div class="zb-field">
-          <label for="name">Name</label>
-          <input id="name" autofocus name="name" placeholder="Name" type="text" required
-                 autocomplete="given-name" value="{{ name if name else '' }}">
+          <label for="name">{{ form.name.label }}</label>
+          {{ form.name( placeholder = "Name", value = name if name else '', autofocus = True )}}
+ 
         </div>
         <div class="zb-field">
-          <label for="surname">Surname</label>
-          <input id="surname" name="surname" placeholder="Surname" type="text" required
-                 autocomplete="family-name" value="{{ surname if surname else '' }}">
+          <label for="surname">{{ form.surname.label }}</label>
+          {{ form.surname( placeholder = "Surname", value = surname if surname else '')}}
+
         </div>
       </div>
 
       <div class="zb-field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" placeholder="name@example.com" required
-               autocomplete="email" value="{{ email if email else '' }}">
+        <label for="email">{{ form.email.label }}</label>
+        {{ form.email( placeholder="name@example.com", value = email if email else '')}}
+
       </div>
 
       <div class="zb-field">
-        <label for="password">Password</label>
+        <label for="password">{{ form.password.label }}</label>
         <div class="zb-pwbox">
-          <input id="password" name="password" type="password" placeholder="Choose a password" required
-                 autocomplete="new-password">
+          {{ form.password( id="password", placeholder="Choose a password") }}
+
           <button type="button" class="zb-toggle" id="zb-toggle" aria-label="Show passwords">Show</button>
         </div>
       </div>
 
       <div class="zb-field">
-        <label for="confirmation">Confirm password</label>
-        <input id="confirmation" name="confirmation" type="password" placeholder="Confirm password" required
-               autocomplete="new-password">
+        <label for="confirmation">{{ form.confirm_password.label }}</label>
+        {{ form.confirm_password(id="confirmation", placeholder="Confirm password" ) }}
+
         <p class="zb-hint" id="zb-hint" aria-live="polite"></p>
       </div>
 
-      <button type="submit" class="zb-btn" id="submitBtn">
-        <span>Create Account</span>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg>
-      </button>
+ 
+        <span>{{ form.submit.label }}</span>
+        {{form.submit(class="zb-btn", id="submitBtn" )}}
     </form>
 
     <p class="zb-foot">Zulboni &#169; 2026 All rights reserved</p>

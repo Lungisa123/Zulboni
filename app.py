@@ -76,7 +76,7 @@ def index():
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
-@limiter.limit("5 per hour")
+@limiter.limit("9 per hour")
 def register():
     """Register user"""
     form = sign_up()

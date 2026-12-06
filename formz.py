@@ -1,15 +1,15 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, IntegerField,SubmitField
+from wtforms import StringField, IntegerField,SubmitField, PasswordField
 from wtforms.validators import DataRequired, Email, Length, NumberRange,EqualTo
 from flask_wtf.file import FileField, FileAllowed, FileRequired
 
 # login class
 class sign_in(FlaskForm):
-    email = StringField('email', validators=[DataRequired(),
+    email = StringField('Email', validators=[DataRequired(),
     Email(),Length(max = 254)])
-
-    password = StringField('Password', validators=[DataRequired(),
+    password = PasswordField('Password', validators=[DataRequired(),
     Length(min=8)])
+    submit = SubmitField("Sign in")
 
 # register class
 class sign_up(sign_in):
