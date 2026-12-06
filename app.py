@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
-from formz import sign_in, sign_up
+from formz import sign_in, sign_up, messaging
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -369,6 +369,8 @@ def on_connect():
 @login_required
 def send(url_token):
 
+    form = messaging()
+
     receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
     if not receiver_data:
         return redirect("/")
@@ -376,7 +378,7 @@ def send(url_token):
     receiver = receiver_data[0]
 
     if request.method == "POST":
-        message = (request.form.get("message") or "").strip()
+        message = (form.message.data or "").strip()
         time_stamp = None
 
 
@@ -418,7 +420,7 @@ def send(url_token):
     )
     receiver = db.execute("SELECT name, surname FROM users WHERE url_token = ?", url_token)
 
-    return render_template("messages.html", chat_history=chat_history, rec_id=url_token, reciever = receiver)
+    return render_template("messages.html", chat_history=chat_history, rec_id=url_token, reciever = receiver, form = form)
 
 @app.route("/receive")
 def receive():
