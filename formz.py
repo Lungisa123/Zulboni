@@ -2,7 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField,SubmitField, PasswordField
 from wtforms.validators import DataRequired, Email, Length, NumberRange,EqualTo
 from flask_wtf.file import FileField, FileAllowed, FileRequired
-
+# todo install email validator
 # login class
 class sign_in(FlaskForm):
     email = StringField('Email', validators=[DataRequired(),

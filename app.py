@@ -132,39 +132,31 @@ def register():
 def login():
     """Log user in"""
 
-    # Forget any user_id
-    session.clear()
-    
     # form
     form = sign_in()
-   
     # User reached route via POST (as by submitting a form via POST)
-    if request.method == "POST":
+    if request.method == "POST": 
+
         if form.validate_on_submit():
+            # forget any user
+            session.clear() 
             email = form.email.data
             password = form.password.data
 
             # Query database for username
-            rows = db.execute(
-                "SELECT * FROM users WHERE email = ?", email.lower()
-            )
+            rows = db.execute("SELECT * FROM users WHERE email = ?", email.lower())
 
             # Ensure username exists and password is correct
-            if len(rows) != 1 or not check_password_hash(
-                rows[0]["hash"], password
-            ):
+            if len(rows) != 1 or not check_password_hash(rows[0]["hash"], password):
                 return render_template("login.html",messege = "invalid email and/or password", form = form, email = email)
 
             # Remember which user has logged in
             session["user_id"] = rows[0]["id"]
             # remember the user url_token
             session["url_token"] = rows[0]["url_token"]
-
             #remember latitude and longitude
-
             session['latitude'] = rows[0]["latitude"]
             session['longitude'] = rows[0]["longitude"]
-
             # Redirect user to home page
             return redirect("/")
     else:
