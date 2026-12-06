@@ -12,6 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
+from formz import login, register
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -76,77 +77,52 @@ def index():
 @limiter.limit("5 per hour")
 def register():
     """Register user"""
+    form = register()
+
     if request.method == "POST":
 
-        email = request.form.get("email")
-        password = request.form.get("password")
-        name =  request.form.get("name")
-        surname =  request.form.get("surname")
-        confirmation = request.form.get("confirmation")
+        if form.validate_on_submit():
 
-        if not name:
-            return render_template("register.html",messege = "Must provide name")
-        if not surname:
-             return render_template("register.html",messege = "Must provide surname", name = name)
-        if not email:
-            return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
-        # check lenght 
-        if len(email) > 254:
-            return render_template("register.html",messege = "Email exceeded maximum length",name = name, surname = surname)
+            name = form.name.data
+            surname = form.surname.data
+            email = form.email.data
 
-        # use regex to check if it is an actual email
-        email_regex = r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
+            # generate random UUID
+            url_token = secrets.token_hex(16)
+            # get tmp session
+            saved_location = session.get('temp_location')
+            if not saved_location:
+                return render_template("register.html",messege = "Registration failed: Location access was not verified." , name = name, surname = surname, email = email)
+
+            lat = saved_location['lat']
+            lng = saved_location['lng']
+
+            try:
+                lat_float = float(lat)
+                lng_float = float(lng)
+            except ValueError:
+                return  render_template("register.html", messege = "Invalid coordinates.")
+
+            if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
+               return render_template("register.html", messege = "Invalid coordinates.")
         
-        if not re.fullmatch(email_regex, email):
-            return render_template("register.html",messege = "Must provide valid email",name = name, surname = surname)
-    
-        if not password:
-            return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
-        if len(password) < 8:
-            return render_template("register.html",messege = "Password must atleast be 8 characters", name = name, surname = surname, email = email)
+            if lat_float == 0.0 and lng_float == 0.0:
+               return render_template("register.html", messege = "Invalid coordinates.")
 
-        if not confirmation:
-            return render_template("register.html",messege = "Must 'confirm' password", name = name, surname = surname, email = email)
-        # check if passwords match
-        if password != confirmation:
-             return render_template("register.html",messege = "Passwords do not match :(", name = name, surname = surname, email = email)
-        
-        # generate random UUID
-        url_token = secrets.token_hex(16)
-        # get tmp session
-        saved_location = session.get('temp_location')
-        if not saved_location:
-            return render_template("register.html",messege = "Registration failed: Location access was not verified." , name = name, surname = surname, email = email)
-
-        lat = saved_location['lat']
-        lng = saved_location['lng']
-
-        try:
-            lat_float = float(lat)
-            lng_float = float(lng)
-        except ValueError:
-            return  render_template("register.html", messege = "Invalid coordinates.")
-
-        if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
-           return render_template("register.html", messege = "Invalid coordinates.")
-        
-        if lat_float == 0.0 and lng_float == 0.0:
-           return render_template("register.html", messege = "Invalid coordinates.")
-
-        try:
-            #db.execute("BEGIN TRANSACTION")
-            db.execute("""INSERT INTO users 
-            (name, surname, email, hash,url_token, latitude, longitude) 
-            VALUES (?,?,?,?,?,?,?)""",
+            try:
+                #db.execute("BEGIN TRANSACTION")
+                db.execute("""INSERT INTO users 
+                (name, surname, email, hash,url_token, latitude, longitude) 
+                VALUES (?,?,?,?,?,?,?)""",
                     name.capitalize(), surname.capitalize(),email.lower(), generate_password_hash(password),url_token,lat_float,lng_float)
-            #db.execute("COMMIT")
+                #db.execute("COMMIT")
 
-            session.pop('temp_location', None)
-            return render_template("login.html")
-        except ValueError:
-            return render_template("register.html",messege = "Account already exists :(")
+                session.pop('temp_location', None)
+                return render_template("login.html")
+            except ValueError:
+                return render_template("register.html",messege = "Account already exists :(")
     else:
-        return render_template("register.html")
+        return render_template("register.html", form = form)
 
 # login
 @app.route("/login", methods=["GET", "POST"])

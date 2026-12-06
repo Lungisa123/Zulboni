@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField,SubmitField
-from wtforms.validators import DataRequired, Email, Length, NumberRange
+from wtforms.validators import DataRequired, Email, Length, NumberRange,EqualTo
 
 # login class
 class login(FlaskForm):
@@ -14,7 +14,7 @@ class login(FlaskForm):
 class register(login):
     name  = StringField('Name', validators=[DataRequired()])
     surname = StringField('Surname', validators=[DataRequired()])
-    confirm_password = StringField('Confirm Password', validators=[DataRequired(), Length(min = 8)])
+    confirm_password = StringField('Confirm Password', validators=[DataRequired(), EqualTo('password'), Length(min = 8)])
     submit = SubmitField("Create New Account")
 
 # upload photo class
