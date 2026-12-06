@@ -12,6 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
+from formz import sign_in, sign_up
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -19,6 +20,8 @@ socketio = SocketIO(app)
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
+
+app.config["SECRET_KEY"] = "Temporary-development-key-as-usual"
 
 #  limit account creations to 5 per hour to prevent abuse
 limiter = Limiter(key_func = get_remote_address, app = app)
@@ -73,125 +76,91 @@ def index():
     return render_template("index.html", posts = posts)
 
 @app.route("/register", methods=["GET", "POST"])
-@limiter.limit("5 per hour")
+@limiter.limit("9 per hour")
 def register():
     """Register user"""
+    form = sign_up()
+
     if request.method == "POST":
 
-        email = request.form.get("email")
-        password = request.form.get("password")
-        name =  request.form.get("name")
-        surname =  request.form.get("surname")
-        confirmation = request.form.get("confirmation")
+        if form.validate_on_submit():
 
-        if not name:
-            return render_template("register.html",messege = "Must provide name")
-        if not surname:
-             return render_template("register.html",messege = "Must provide surname", name = name)
-        if not email:
-            return render_template("register.html",messege = "Must provide email",name = name, surname = surname)
-        # check lenght 
-        if len(email) > 254:
-            return render_template("register.html",messege = "Email exceeded maximum length",name = name, surname = surname)
+            name = form.name.data
+            surname = form.surname.data
+            email = form.email.data
+            password = form.password.data
 
-        # use regex to check if it is an actual email
-        email_regex = r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$"
+            # generate random UUID
+            url_token = secrets.token_hex(16)
+            # get tmp session
+            saved_location = session.get('temp_location')
+            if not saved_location:
+                return render_template("register.html",messege = "Registration failed: Location access was not verified." , form = form ,name = name, surname = surname, email = email)
+
+            lat = saved_location['lat']
+            lng = saved_location['lng']
+
+            try:
+                lat_float = float(lat)
+                lng_float = float(lng)
+            except ValueError:
+                return  render_template("register.html", form = form, messege = "Invalid coordinates.")
+
+            if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
+               return render_template("register.html", form = form ,messege = "Invalid coordinates.")
         
-        if not re.fullmatch(email_regex, email):
-            return render_template("register.html",messege = "Must provide valid email",name = name, surname = surname)
-    
-        if not password:
-            return render_template("register.html",messege = "Must provide password", name = name, surname = surname, email = email)
-        if len(password) < 8:
-            return render_template("register.html",messege = "Password must atleast be 8 characters", name = name, surname = surname, email = email)
+            if lat_float == 0.0 and lng_float == 0.0:
+               return render_template("register.html", form = form,messege = "Invalid coordinates.")
 
-        if not confirmation:
-            return render_template("register.html",messege = "Must 'confirm' password", name = name, surname = surname, email = email)
-        # check if passwords match
-        if password != confirmation:
-             return render_template("register.html",messege = "Passwords do not match :(", name = name, surname = surname, email = email)
-        
-        # generate random UUID
-        url_token = secrets.token_hex(16)
-        # get tmp session
-        saved_location = session.get('temp_location')
-        if not saved_location:
-            return render_template("register.html",messege = "Registration failed: Location access was not verified." , name = name, surname = surname, email = email)
-
-        lat = saved_location['lat']
-        lng = saved_location['lng']
-
-        try:
-            lat_float = float(lat)
-            lng_float = float(lng)
-        except ValueError:
-            return  render_template("register.html", messege = "Invalid coordinates.")
-
-        if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
-           return render_template("register.html", messege = "Invalid coordinates.")
-        
-        if lat_float == 0.0 and lng_float == 0.0:
-           return render_template("register.html", messege = "Invalid coordinates.")
-
-        try:
-            #db.execute("BEGIN TRANSACTION")
-            db.execute("""INSERT INTO users 
-            (name, surname, email, hash,url_token, latitude, longitude) 
-            VALUES (?,?,?,?,?,?,?)""",
+            try:
+                #db.execute("BEGIN TRANSACTION")
+                db.execute("""INSERT INTO users 
+                (name, surname, email, hash,url_token, latitude, longitude) 
+                VALUES (?,?,?,?,?,?,?)""",
                     name.capitalize(), surname.capitalize(),email.lower(), generate_password_hash(password),url_token,lat_float,lng_float)
-            #db.execute("COMMIT")
+                #db.execute("COMMIT")
 
-            session.pop('temp_location', None)
-            return render_template("login.html")
-        except ValueError:
-            return render_template("register.html",messege = "Account already exists :(")
+                session.pop('temp_location', None)
+                return redirect("/login")
+            except ValueError:
+                return render_template("register.html", form = form, messege = "Account already exists :(")
     else:
-        return render_template("register.html")
+        return render_template("register.html", form = form)
 
 # login
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Log user in"""
 
-    # Forget any user_id
-    session.clear()
-
+    # form
+    form = sign_in()
     # User reached route via POST (as by submitting a form via POST)
-    if request.method == "POST":
-        # Ensure email was submitted
-        email = request.form.get("email")
-        if not email:
-            return render_template("login.html",messege = "Must provide email")
+    if request.method == "POST": 
 
-        # Ensure password was submitted
-        elif not request.form.get("password"):
-            return render_template("login.html",messege = "Must provide password", email = email)
+        if form.validate_on_submit():
+            # forget any user
+            session.clear() 
+            email = form.email.data
+            password = form.password.data
 
-        # Query database for username
-        rows = db.execute(
-            "SELECT * FROM users WHERE email = ?", request.form.get("email").lower()
-        )
+            # Query database for username
+            rows = db.execute("SELECT * FROM users WHERE email = ?", email.lower())
 
-        # Ensure username exists and password is correct
-        if len(rows) != 1 or not check_password_hash(
-            rows[0]["hash"], request.form.get("password")
-        ):
-            return render_template("login.html",messege = "invalid email and/or password", email = email)
+            # Ensure username exists and password is correct
+            if len(rows) != 1 or not check_password_hash(rows[0]["hash"], password):
+                return render_template("login.html",messege = "invalid email and/or password", form = form, email = email)
 
-        # Remember which user has logged in
-        session["user_id"] = rows[0]["id"]
-        # remember the user url_token
-        session["url_token"] = rows[0]["url_token"]
-
-        #remember latitude and longitude
-
-        session['latitude'] = rows[0]["latitude"]
-        session['longitude'] = rows[0]["longitude"]
-
-        # Redirect user to home page
-        return redirect("/")
+            # Remember which user has logged in
+            session["user_id"] = rows[0]["id"]
+            # remember the user url_token
+            session["url_token"] = rows[0]["url_token"]
+            #remember latitude and longitude
+            session['latitude'] = rows[0]["latitude"]
+            session['longitude'] = rows[0]["longitude"]
+            # Redirect user to home page
+            return redirect("/")
     else:
-        return render_template("login.html")
+        return render_template("login.html", form = form)
 
 # logout
 @app.route("/logout")
@@ -213,6 +182,7 @@ def profile():
     return render_template("profile.html", dict = dict_user )
 
 @app.route("/pic", methods = ["GET", "POST"])
+@login_required
 def pic():
     if request.method == "POST":
 
@@ -297,6 +267,7 @@ def pic():
 
  # retrieve imgs from the database
 @app.route("/get_img/<url_token>")
+@login_required
 def img_re(url_token):
 
     rows = db.execute("SELECT img,mimetype FROM imgs WHERE user_url_token = ?", url_token)
@@ -312,6 +283,7 @@ def img_re(url_token):
         mimetype = mimetype)
 
 @app.route("/pr2/<url_token>")
+@login_required
 def pr2(url_token):
     person = db.execute("SELECT * FROM users WHERE url_token = ?", url_token)
     if not person:
@@ -394,6 +366,7 @@ def on_connect():
 # UUID (UNIVERSAL UNIQUE ID)
 # 32 random hexedecimal charcters- they are unpredictable hence we use them rather than ID i.e. this is done to increase security
 @app.route("/send/<url_token>", methods=["GET", "POST"])
+@login_required
 def send(url_token):
 
     receiver_data = db.execute("SELECT id, name, surname FROM users WHERE url_token = ?", url_token)
@@ -623,6 +596,7 @@ def edit_profile():
         return render_template("edit_profile.html", dict = dict_per)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
+@login_required
 def apply():
     #get post id
     post_id = request.form.get("post_id")
@@ -654,6 +628,7 @@ def apply():
         return redirect("/")
    
 @app.route("/my_posts", methods = ["GET"])
+@login_required
 def my_posts():
      # select post posted by user
      # also all people who applied to thos posts
@@ -717,6 +692,7 @@ def notifications():
 
 # remove user from applicants/ delete post
 @app.route("/remove", methods = ["POST"])
+@login_required
 def remove():
 
     # check if user has the right to delete/ owns contend being deleted
