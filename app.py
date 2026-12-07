@@ -123,7 +123,11 @@ def register():
                 session.pop('temp_location', None)
                 return redirect("/login")
             except ValueError:
-                return render_template("register.html", form = form, messege = "Account already exists :(")
+        
+                return render_template("register.html", form = form, message = "Account already exists :(")
+
+        else:
+            return render_template("register.html", form = form)     
     else:
         return render_template("register.html", form = form)
 
@@ -159,6 +163,9 @@ def login():
             session['longitude'] = rows[0]["longitude"]
             # Redirect user to home page
             return redirect("/")
+        # user violated requirements 
+        else:
+            return render_template("login.html", form = form)
     else:
         return render_template("login.html", form = form)
 

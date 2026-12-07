@@ -205,6 +205,12 @@
       <div class="zb-error" role="alert">{{ messege }}</div>
       {% endif %}
 
+      {% for field in form %}
+        {%  for error in field.errors %}
+          <div class="zb-error" role="alert">{{ field.label.text }} : {{ error }}</div>
+        {% endfor %}
+      {% endfor %}
+
       <div class="zb-field">
         <label for="email">{{ form.email.label }}</label>
         
