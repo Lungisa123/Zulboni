@@ -164,7 +164,8 @@ def login():
             # Redirect user to home page
             return redirect("/")
         # user violated requirements 
-        else return render_template("login.html", form = form)
+        else:
+            return render_template("login.html", form = form)
     else:
         return render_template("login.html", form = form)
 
