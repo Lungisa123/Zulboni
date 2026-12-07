@@ -123,7 +123,11 @@ def register():
                 session.pop('temp_location', None)
                 return redirect("/login")
             except ValueError:
-                return render_template("register.html", form = form, messege = "Account already exists :(")
+        
+                return render_template("register.html", form = form, message = "Account already exists :(")
+
+        else:
+            return render_template("register.html", form = form)     
     else:
         return render_template("register.html", form = form)
 
