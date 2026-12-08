@@ -1,4 +1,4 @@
-from cs50 import SQL
+from database import db
 from io import BytesIO
 from PIL import Image
 import io
@@ -21,7 +21,7 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
-app.config["SECRET_KEY"] = "Temporary-development-key-as-usual"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 #  limit account creations to 5 per hour to prevent abuse
 limiter = Limiter(key_func = get_remote_address, app = app)
@@ -30,8 +30,6 @@ limiter = Limiter(key_func = get_remote_address, app = app)
 
 app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
-# global variables
-db = SQL("sqlite:///zulboni.db")
 
 # assign id to different deleting actions   i.e. assgn id to deleting posts, removing user
 # the id's are random  and have no meaning
