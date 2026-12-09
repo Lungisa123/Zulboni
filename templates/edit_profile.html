@@ -76,8 +76,11 @@
       <h2 id="h-photo">Profile picture</h2>
       <p class="ep-desc">JPG, PNG or WebP.</p>
       <img id="ep-preview" src="/get_img/{{ session['url_token'] }}" alt="Your profile picture">
+      
       <form action="/pic" method="post" enctype="multipart/form-data">
-        <input class="ep-file" id="img" type="file" name="img" accept="image/jpeg, image/jpg, image/png, image/webp">
+       <!--- {{ form.hidden_tag( ) }}
+        {{form.upload(id = "img", class="ep-file") }}-->
+
         <label class="ep-btn-line" for="img">Choose photo</label>
         <p class="ep-fname" id="ep-fname"></p>
         <button class="ep-btn" id="ep-upload" type="submit">Upload</button>

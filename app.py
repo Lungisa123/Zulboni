@@ -1,7 +1,7 @@
-from cs50 import SQL
+from database import db
 from io import BytesIO
 from PIL import Image
-import io
+import io, os
 import magic,secrets,random,re
 from datetime import datetime
 from flask_limiter import Limiter
@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
-from formz import sign_in, sign_up, messaging
+from formz import sign_in, sign_up, messaging, upload_photo
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -21,7 +21,7 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
-app.config["SECRET_KEY"] = "Temporary-development-key-as-usual"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 #  limit account creations to 5 per hour to prevent abuse
 limiter = Limiter(key_func = get_remote_address, app = app)
@@ -30,8 +30,6 @@ limiter = Limiter(key_func = get_remote_address, app = app)
 
 app.config['MAX_CONTENT_LENGTH'] =  6 * 1024 * 1024
 
-# global variables
-db = SQL("sqlite:///zulboni.db")
 
 # assign id to different deleting actions   i.e. assgn id to deleting posts, removing user
 # the id's are random  and have no meaning
@@ -191,6 +189,8 @@ def profile():
 @app.route("/pic", methods = ["GET", "POST"])
 @login_required
 def pic():
+    #form = upload_photo()
+
     if request.method == "POST":
 
         if "img" not in request.files:
@@ -198,7 +198,7 @@ def pic():
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return render_template("edit_profile.html", dict = dict_per, message3 = "No file part")
+            return render_template("edit_profile.html",dict = dict_per, message3 = "No file part")
 
         img = request.files["img"]
         # only query if error occurs
@@ -206,7 +206,7 @@ def pic():
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return render_template("edit_profile.html", dict = dict_per, message3 = "No selected file")
+            return render_template("edit_profile.html",dict = dict_per, message3 = "No selected file")
         # ensure file uploades is the correct file
         image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif",
         "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
@@ -215,7 +215,7 @@ def pic():
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return render_template("edit_profile.html", dict = dict_per, message3 = "No file selected")
+            return render_template("edit_profile.html",dict = dict_per, message3 = "No file selected")
 
         # read the contents of the file and return raw bytes
         blob_img = img.read()
@@ -226,7 +226,7 @@ def pic():
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return  render_template("edit_profile.html", dict = dict_per  ,message3 = "File not supported")
+            return  render_template("edit_profile.html",dict = dict_per  ,message3 = "File not supported")
        # resize the image
         try:
            img = Image.open(io.BytesIO(blob_img))
@@ -252,7 +252,7 @@ def pic():
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return render_template("edit_profile.html", dict = dict_per, message3 = "error processing image")
+            return render_template("edit_profile.html", form = form,dict = dict_per, message3 = "error processing image")
 
         rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
