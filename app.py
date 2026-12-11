@@ -275,7 +275,7 @@ def img_re(url_token):
 @app.route("/pr2/<url_token>")
 @login_required
 def pr2(url_token):
-    person = db.execute("SELECT * FROM users WHERE url_token = ?", url_token)
+    person = db.execute("SELECT  name, surname, email, bio, Skills, my_work FROM users WHERE url_token = ?", url_token)
     if not person:
         return redirect("/")
 
