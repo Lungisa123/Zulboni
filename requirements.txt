@@ -5,3 +5,6 @@ pytz
 requests
 Flask-Limiter
 email-validator
+Pillow
+python-magic
+Flask-SocketIO

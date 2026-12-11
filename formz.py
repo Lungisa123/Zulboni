@@ -15,7 +15,7 @@ class sign_in(FlaskForm):
 class sign_up(sign_in):
     name  = StringField('Name', validators=[DataRequired()])
     surname = StringField('Surname', validators=[DataRequired()])
-    confirm_password = StringField('Confirm Password', validators=[DataRequired(), EqualTo('password'), Length(min = 8)])
+    confirm_password = PasswordField('Confirm Password', validators=[DataRequired(), EqualTo('password'), Length(min = 8)])
     submit = SubmitField("Create New Account")
 
 # upload photo class
