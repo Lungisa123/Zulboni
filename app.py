@@ -200,7 +200,7 @@ def pic():
             dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return  render_template("edit_profile.html",dict = dict_per  ,message3 = "File not supported")
+            return  render_template("edit_profile.html",dict = dict_per, form = form  ,message3 = "File not supported")
        # resize the image
         try:
            img = Image.open(io.BytesIO(blob_img))
@@ -228,7 +228,7 @@ def pic():
 
             return render_template("edit_profile.html", form = form, dict = dict_per[0], message3 = "error processing image")
 
-        rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
+        rows = db.execute("SELECT img, mimetype FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
         if rows:
                #db.execute("BEGIN TRANSACTION")
@@ -243,6 +243,14 @@ def pic():
             (user_url_token,img,mimetype) 
             VALUES (?,?,?) """, session["url_token"], blob_img_output, mimetype)
             #db.execute("COMMIT")
+        return redirect("/profile")
+    
+      
+    if request.method == "POST":
+        dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
+        WHERE id = ?""", session["user_id"])
+        messages = [e for errs in form.errors.values() for e in errs]
+        return render_template("edit_profile.html", dict = dict_per[0], message3 = " ".join(messages))
 
     return redirect("/profile")
 
@@ -544,6 +552,7 @@ def save_location():
 
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
+    form = upload_photo()
     
     if request.method == "POST":
         name =  request.form.get("name")
@@ -577,7 +586,7 @@ def edit_profile():
         dict_per = db.execute("""SELECT * FROM users 
         WHERE id = ?""", session["user_id"])
         dict_per = dict_per[0]
-        return render_template("edit_profile.html", dict = dict_per)
+        return render_template("edit_profile.html", dict = dict_per, form = form)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
 @login_required
