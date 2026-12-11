@@ -8,3 +8,4 @@ email-validator
 Pillow
 python-magic
 Flask-SocketIO
+python-dotenv
