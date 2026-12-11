@@ -186,38 +186,18 @@ def profile():
 def pic():
     form = upload_photo()
 
-    if request.method == "POST":
+    if form.validate_on_submit():
+        img = form.upload.data 
 
-        if "img" not in request.files:
-            # querry db
-            dict_per = db.execute("""SELECT * FROM users 
-            WHERE id = ?""", session["user_id"])
-            return render_template("edit_profile.html",dict = dict_per[0], message3 = "No file part")
-
-        img = request.files["img"]
-        # only query if error occurs
-        if not img:
-            dict_per = db.execute("""SELECT * FROM users 
-            WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html",dict = dict_per, message3 = "No selected file")
-        # ensure file uploades is the correct file
-        image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif",
-        "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
-
-        if img.filename == "":
-            dict_per = db.execute("""SELECT * FROM users 
-            WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html",dict = dict_per, message3 = "No file selected")
-
+        # accepted mimetypes
+        image_mimetypes = ["image/jpeg", "image/png", "image/webp"]
         # read the contents of the file and return raw bytes
         blob_img = img.read()
         # striclty read the file to ensure it the correct ty
         mimetype = magic.from_buffer(blob_img, mime=True)
         if mimetype not in image_mimetypes:
             # file not supported
-            dict_per = db.execute("""SELECT * FROM users 
+            dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
             return  render_template("edit_profile.html",dict = dict_per  ,message3 = "File not supported")
@@ -243,10 +223,10 @@ def pic():
            mimetype = "image/png"
 
         except Exception as e:
-            dict_per = db.execute("""SELECT * FROM users 
+            dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
             WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html", form = form,dict = dict_per, message3 = "error processing image")
+
+            return render_template("edit_profile.html", form = form, dict = dict_per[0], message3 = "error processing image")
 
         rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
@@ -263,6 +243,7 @@ def pic():
             (user_url_token,img,mimetype) 
             VALUES (?,?,?) """, session["url_token"], blob_img_output, mimetype)
             #db.execute("COMMIT")
+
     return redirect("/profile")
 
 
