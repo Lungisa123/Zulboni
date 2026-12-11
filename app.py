@@ -119,7 +119,6 @@ def register():
         except ValueError:
         
             return render_template("register.html", form = form, message = "Account already exists :(")
-
     else:
         return render_template("register.html", form = form)     
 
