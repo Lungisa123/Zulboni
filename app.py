@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
-from formz import sign_in, sign_up, messaging, upload_photo
+from formz import *
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -68,7 +68,7 @@ def index():
    AND applications.applicant_id = ? )
    WHERE distance < max_km
    AND applications_count < max_candidates
-   ORDER BY timestamp DESC""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
+   ORDER BY timestamp DESC LIMIT 35""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
    
   
     return render_template("index.html", posts = posts)
@@ -172,9 +172,14 @@ def logout():
 @login_required
 def profile():
     # retrieve user info from the database
-    dict_user = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
-    dict_user = dict_user[0]
-    return render_template("profile.html", dict = dict_user )
+    dict_user = db.execute("SELECT name, surname, email, bio, Skills, my_work FROM users WHERE id = ?", session["user_id"])
+    
+    # user DNE
+    if not dict_user:
+        session.clear()
+        redirect("/login")
+    
+    return render_template("profile.html", dict = dict_user[0] )
 
 @app.route("/pic", methods = ["GET", "POST"])
 @login_required
