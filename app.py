@@ -184,7 +184,7 @@ def profile():
 @app.route("/pic", methods = ["GET", "POST"])
 @login_required
 def pic():
-    #form = upload_photo()
+    form = upload_photo()
 
     if request.method == "POST":
 
@@ -192,8 +192,7 @@ def pic():
             # querry db
             dict_per = db.execute("""SELECT * FROM users 
             WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html",dict = dict_per, message3 = "No file part")
+            return render_template("edit_profile.html",dict = dict_per[0], message3 = "No file part")
 
         img = request.files["img"]
         # only query if error occurs
