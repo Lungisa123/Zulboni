@@ -79,94 +79,85 @@ def register():
     """Register user"""
     form = sign_up()
 
-    if request.method == "POST":
+    if form.validate_on_submit():
 
-        if form.validate_on_submit():
-
-            name = form.name.data
-            surname = form.surname.data
-            email = form.email.data
-            password = form.password.data
+        name = form.name.data
+        surname = form.surname.data
+        email = form.email.data
+        password = form.password.data
 
             # generate random UUID
-            url_token = secrets.token_hex(16)
+        url_token = secrets.token_hex(16)
             # get tmp session
-            saved_location = session.get('temp_location')
-            if not saved_location:
-                return render_template("register.html",messege = "Registration failed: Location access was not verified." , form = form ,name = name, surname = surname, email = email)
+        saved_location = session.get('temp_location')
+        if not saved_location:
+            return render_template("register.html",messege = "Registration failed: Location access was not verified." , form = form ,name = name, surname = surname, email = email)
 
-            lat = saved_location['lat']
-            lng = saved_location['lng']
+        lat = saved_location['lat']
+        lng = saved_location['lng']
 
-            try:
-                lat_float = float(lat)
-                lng_float = float(lng)
-            except ValueError:
-                return  render_template("register.html", form = form, messege = "Invalid coordinates.")
+        try:
+            lat_float = float(lat)
+            lng_float = float(lng)
+        except ValueError:
+            return  render_template("register.html", form = form, messege = "Invalid coordinates.")
 
-            if not (-90.0 <= lat_float <= 90.0) or not (-180.0 <= lng_float <= 180.0):
-               return render_template("register.html", form = form ,messege = "Invalid coordinates.")
+        if not (-90 <= lat <= 90 and -180 <= lng <= 180) or (lat == 0 and lng == 0):
+            return render_template("register.html", form=form,
+                                   message="Invalid coordinates.")
+
+        try:
+            #db.execute("BEGIN TRANSACTION")
+            db.execute("""INSERT INTO users 
+            (name, surname, email, hash,url_token, latitude, longitude) 
+            VALUES (?,?,?,?,?,?,?)""",
+                name.capitalize(), surname.capitalize(),email.lower(), generate_password_hash(password),url_token,lat_float,lng_float)
+            #db.execute("COMMIT")
+
+            session.pop('temp_location', None)
+            return redirect("/login")
+        except ValueError:
         
-            if lat_float == 0.0 and lng_float == 0.0:
-               return render_template("register.html", form = form,messege = "Invalid coordinates.")
+            return render_template("register.html", form = form, message = "Account already exists :(")
 
-            try:
-                #db.execute("BEGIN TRANSACTION")
-                db.execute("""INSERT INTO users 
-                (name, surname, email, hash,url_token, latitude, longitude) 
-                VALUES (?,?,?,?,?,?,?)""",
-                    name.capitalize(), surname.capitalize(),email.lower(), generate_password_hash(password),url_token,lat_float,lng_float)
-                #db.execute("COMMIT")
-
-                session.pop('temp_location', None)
-                return redirect("/login")
-            except ValueError:
-        
-                return render_template("register.html", form = form, message = "Account already exists :(")
-
-        else:
-            return render_template("register.html", form = form)     
     else:
-        return render_template("register.html", form = form)
+        return render_template("register.html", form = form)     
+
 
 # login
 @app.route("/login", methods=["GET", "POST"])
 def login():
     """Log user in"""
-
     # form
     form = sign_in()
     # User reached route via POST (as by submitting a form via POST)
-    if request.method == "POST": 
 
-        if form.validate_on_submit():
-            # forget any user
-            session.clear() 
-            email = form.email.data
-            password = form.password.data
+    if form.validate_on_submit():
+        # forget any user
+        session.clear() 
+        email = form.email.data
+        password = form.password.data
 
             # Query database for username
-            rows = db.execute("SELECT * FROM users WHERE email = ?", email.lower())
+        rows = db.execute("SELECT * FROM users WHERE email = ?", email.lower())
 
             # Ensure username exists and password is correct
-            if len(rows) != 1 or not check_password_hash(rows[0]["hash"], password):
-                return render_template("login.html",messege = "invalid email and/or password", form = form, email = email)
+        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], password):
+            return render_template("login.html",messege = "invalid email and/or password", form = form, email = email)
 
             # Remember which user has logged in
-            session["user_id"] = rows[0]["id"]
-            # remember the user url_token
-            session["url_token"] = rows[0]["url_token"]
-            #remember latitude and longitude
-            session['latitude'] = rows[0]["latitude"]
-            session['longitude'] = rows[0]["longitude"]
-            # Redirect user to home page
-            return redirect("/")
-        # user violated requirements 
-        else:
-            return render_template("login.html", form = form)
+        session["user_id"] = rows[0]["id"]
+        # remember the user url_token
+        session["url_token"] = rows[0]["url_token"]
+         #remember latitude and longitude
+        session['latitude'] = rows[0]["latitude"]
+        session['longitude'] = rows[0]["longitude"]
+        # Redirect user to home page
+        return redirect("/")
+        # user violated requirements ||used GET
     else:
         return render_template("login.html", form = form)
-
+    
 # logout
 @app.route("/logout")
 def logout():
