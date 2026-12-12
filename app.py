@@ -282,13 +282,23 @@ def pr2(url_token):
     if person:
         return render_template("profile_2.html", person = person)
 
+# function escapes characters and also reduce redundacy so i dont repeat % %
+def like(term):
+    t = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{t}%"
+
 @app.route("/search", methods = ["GET", "POST"])
 @login_required
+@limiter.limit("30 per minute")
 def search():
     if request.method == "POST":
         #users
-        search = request.form.get("search")
-        if search:
+        term = request.form.get("search")
+        if len(term) < 2:
+            return render_template("search.html", message="Type at least 2 characters")
+
+
+        if term:
             #people query
             dict_people = db.execute("""SELECT * 
             FROM users 
