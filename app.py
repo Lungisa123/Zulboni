@@ -12,7 +12,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from flask_socketio import SocketIO, join_room
 from helpers import login_required, haversine
-from formz import sign_in, sign_up, messaging, upload_photo
+from formz import *
 
 app = Flask(__name__)
 socketio = SocketIO(app)
@@ -68,7 +68,7 @@ def index():
    AND applications.applicant_id = ? )
    WHERE distance < max_km
    AND applications_count < max_candidates
-   ORDER BY timestamp DESC""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
+   ORDER BY timestamp DESC LIMIT 35""", session["latitude"], session["latitude"], session["longitude"], session['user_id'])
    
   
     return render_template("index.html", posts = posts)
@@ -172,51 +172,35 @@ def logout():
 @login_required
 def profile():
     # retrieve user info from the database
-    dict_user = db.execute("SELECT * FROM users WHERE id = ?", session["user_id"])
-    dict_user = dict_user[0]
-    return render_template("profile.html", dict = dict_user )
+    dict_user = db.execute("SELECT name, surname, email, bio, Skills, my_work FROM users WHERE id = ?", session["user_id"])
+    
+    # user DNE
+    if not dict_user:
+        session.clear()
+        redirect("/login")
+    
+    return render_template("profile.html", dict = dict_user[0] )
 
 @app.route("/pic", methods = ["GET", "POST"])
 @login_required
 def pic():
-    #form = upload_photo()
+    form = upload_photo()
 
-    if request.method == "POST":
+    if form.validate_on_submit():
+        img = form.upload.data 
 
-        if "img" not in request.files:
-            # querry db
-            dict_per = db.execute("""SELECT * FROM users 
-            WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html",dict = dict_per, message3 = "No file part")
-
-        img = request.files["img"]
-        # only query if error occurs
-        if not img:
-            dict_per = db.execute("""SELECT * FROM users 
-            WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html",dict = dict_per, message3 = "No selected file")
-        # ensure file uploades is the correct file
-        image_mimetypes = [ "image/jpeg","image/png", "image/gif", "image/webp", "image/avif",
-        "image/svg+xml", "image/bmp","image/tiff","image/x-icon","image/heic"]
-
-        if img.filename == "":
-            dict_per = db.execute("""SELECT * FROM users 
-            WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html",dict = dict_per, message3 = "No file selected")
-
+        # accepted mimetypes
+        image_mimetypes = ["image/jpeg", "image/png", "image/webp"]
         # read the contents of the file and return raw bytes
         blob_img = img.read()
         # striclty read the file to ensure it the correct ty
         mimetype = magic.from_buffer(blob_img, mime=True)
         if mimetype not in image_mimetypes:
             # file not supported
-            dict_per = db.execute("""SELECT * FROM users 
+            dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
             WHERE id = ?""", session["user_id"])
             dict_per = dict_per[0]
-            return  render_template("edit_profile.html",dict = dict_per  ,message3 = "File not supported")
+            return  render_template("edit_profile.html",dict = dict_per, form = form  ,message3 = "File not supported")
        # resize the image
         try:
            img = Image.open(io.BytesIO(blob_img))
@@ -239,12 +223,12 @@ def pic():
            mimetype = "image/png"
 
         except Exception as e:
-            dict_per = db.execute("""SELECT * FROM users 
+            dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
             WHERE id = ?""", session["user_id"])
-            dict_per = dict_per[0]
-            return render_template("edit_profile.html", form = form,dict = dict_per, message3 = "error processing image")
 
-        rows = db.execute("SELECT * FROM imgs WHERE user_url_token = ?", session["url_token"])
+            return render_template("edit_profile.html", form = form, dict = dict_per[0], message3 = "error processing image")
+
+        rows = db.execute("SELECT img, mimetype FROM imgs WHERE user_url_token = ?", session["url_token"])
     # if exist update
         if rows:
                #db.execute("BEGIN TRANSACTION")
@@ -259,6 +243,15 @@ def pic():
             (user_url_token,img,mimetype) 
             VALUES (?,?,?) """, session["url_token"], blob_img_output, mimetype)
             #db.execute("COMMIT")
+        return redirect("/profile")
+    
+      
+    if request.method == "POST":
+        dict_per = db.execute("""SELECT name, surname, email, bio, Skills, my_work FROM users 
+        WHERE id = ?""", session["user_id"])
+        messages = [e for errs in form.errors.values() for e in errs]
+        return render_template("edit_profile.html", dict = dict_per[0], message3 = " ".join(messages))
+
     return redirect("/profile")
 
 
@@ -559,6 +552,7 @@ def save_location():
 
 @app.route("/edit_profile", methods = ["GET","POST"])
 def edit_profile():
+    form = upload_photo()
     
     if request.method == "POST":
         name =  request.form.get("name")
@@ -592,7 +586,7 @@ def edit_profile():
         dict_per = db.execute("""SELECT * FROM users 
         WHERE id = ?""", session["user_id"])
         dict_per = dict_per[0]
-        return render_template("edit_profile.html", dict = dict_per)
+        return render_template("edit_profile.html", dict = dict_per, form = form)
 # apply route when user clicks "interested"
 @app.route("/apply", methods = ["POST"])
 @login_required

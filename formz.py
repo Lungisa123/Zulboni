@@ -22,7 +22,7 @@ class sign_up(sign_in):
 class upload_photo(FlaskForm):
     upload = FileField('Upload image', validators=[
         FileRequired(),
-        FileAllowed("images", 'Images only!')
+        FileAllowed(["jpg", "jpeg", "png", "webp"], 'Images only!')
     ])
 
 # messaging class
