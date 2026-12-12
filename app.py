@@ -362,9 +362,9 @@ LIMIT 30
                 results = all_items
             # ensure results exist else return message   
             if (results):
-                return render_template("search.html", people = results, term = term)
+                return render_template("search.html", people = results, term = term, form = form, active=s_type)
             else:
-                return render_template("search.html", term = term, message = "No results found")
+                return render_template("search.html", term = term, form = form, message = "No results found",  active=s_type)
     if request.method == "POST":
         messages = [e for errs in form.errors.values() for e in errs]
         return render_template("search.html", form=form, message=" ".join(messages))
