@@ -1,4 +1,3 @@
-{% if session["user_id"] %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -16,7 +15,7 @@
 
 {# `type` = the scope of the last search ("all", "people" or "jobs").
    Pass it from the /search route; it falls back to "all" if missing. #}
-{% set active = type|default('all') %}
+{% set active = active|default('all') %}
 
 <header class="z-header">
   <div class="z-bar">
@@ -26,11 +25,12 @@
     </a>
 
     <form action="/search" method="post" class="z-search z-bar-mid" role="search">
+      {{ form.hidden_tag() }}
       <label for="search" class="visually-hidden">Search Zulboni</label>
       <svg class="z-search-icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="search" name="search" type="search" autofocus
-             class="z-search-input" placeholder="Search people and jobs"
-             value="{{ query|default('') }}">
+      {{form.query( id="search",  type="search", autofocus = true,
+             class="z-search-input", placeholder="Search people and jobs")}}
+      
     </form>
 
     <div class="z-bar-actions">
@@ -49,7 +49,8 @@
 
     <!-- Tabs narrow the search results; count and sort share the row -->
     <form action="/search" method="post" class="z-tabrow" aria-label="Search scope">
-      <input type="hidden" name="search" value="{{ query|default('') }}">
+      {{ form.hidden_tag() }}
+      <input type="hidden" name="query" value="{{ term|default('') }}">
       <div class="z-tabs">
         <button name="type" value="all"    type="submit" class="z-tab" {% if active == 'all' %}aria-current="true"{% endif %}>All</button>
         <button name="type" value="people" type="submit" class="z-tab" {% if active == 'people' %}aria-current="true"{% endif %}>People</button>
@@ -59,7 +60,6 @@
       <div class="z-tools">
         <span>{{ people|length }} result{{ '' if people|length == 1 else 's' }}</span>
 
-        <input type="hidden" name="type" value="{{ active }}">
       </div>
       {% endif %}
     </form>
@@ -81,15 +81,15 @@
   <div class="z-results">
   {% for user in people %}
 
-    {% if 'latitude' in user and 'applicant_id' not in user %}
+    {% if 'distance' in user  %}
     <!-- person -->
     <article class="z-card z-person">
       <a href="/profile_red/{{ user.url_token }}" class="z-avatar-link">
-        <img src="/get_img/{{ user.url_token }}" alt="Profile picture of {{ user.name }} {{ user.surname }}" class="z-avatar">
+        <img src="/get_img/{{ user.url_token}}" alt="Profile picture of {{ user.name }} {{ user.surname }}" class="z-avatar">
       </a>
       <div class="z-person-body">
         <h2 class="z-name">{{ user.name }} {{ user.surname }}</h2>
-        {% if user.Skills %}<p class="z-skills">{{ user.Skills }}</p>{% endif %}
+        {% if user.skills %}<p class="z-skills">{{ user.skills }}</p>{% endif %}
         <p class="z-meta">{{ user.distance }} km away</p>
       </div>
       <form action="/send/{{ user.url_token }}" method="get" class="z-person-action">
@@ -101,8 +101,8 @@
     <!-- job post -->
     <article class="z-card z-job">
       <div class="z-job-head">
-        <a href="/profile_red/{{ user.owner_url_token }}" class="z-avatar-link">
-          <img src="/get_img/{{ user.owner_url_token }}" alt="Profile picture of {{ user.name }} {{ user.surname }}" class="z-avatar z-avatar-sm">
+        <a href="/profile_red/{{ user.owner_token }}" class="z-avatar-link">
+          <img src="/get_img/{{ user.owner_token}}" alt="Profile picture of {{ user.name }} {{ user.surname }}" class="z-avatar z-avatar-sm">
         </a>
         <div>
           <p class="z-name z-name-sm">{{ user.name }} {{ user.surname }}</p>
@@ -113,7 +113,7 @@
       <p class="z-job-text">{{ user.content }}</p>
       <form action="/apply" method="post">
         <input name="post_id" type="hidden" value="{{ user.post_token }}">
-        {% if user.applicant_id == session["user_id"] %}
+        {% if user.interested  %}
         <button type="submit" class="z-btn z-btn-quiet">Not interested</button>
         {% else %}
         <button type="submit" class="z-btn z-btn-block">Interested</button>
@@ -128,7 +128,4 @@
 </main>
 </body>
 </html>
-{% else %}
-Someting went wrong
-// todo
-{% endif %}
+
