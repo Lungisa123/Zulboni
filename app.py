@@ -293,47 +293,58 @@ def like(term):
 def search():
     if request.method == "POST":
         #users
-        term = request.form.get("search")
+        term =( request.form.get("search") or "").strip()[:50]
         if len(term) < 2:
             return render_template("search.html", message="Type at least 2 characters")
+        pattern = like(term)
 
 
         if term:
             #people query
-            dict_people = db.execute("""SELECT * 
+            dict_people = db.execute("""SELECT  name, surname, url_token, skills, bio, 
+
+            ROUND((6371.0 * 2.0 * ASIN(SQRT(LEAST(1.0,
+            POWER(SIN(RADIANS(latitude - ?) / 2.0), 2)
+            + COS(RADIANS(?)) * COS(RADIANS(latitude))
+            * POWER(SIN(RADIANS(longitude - ?) / 2.0), 2)))))::numeric, 0) AS distance
             FROM users 
-            WHERE name LIKE ? 
-            OR surname LIKE ? 
-            OR skills LIKE ?
-            OR bio LIKE ?
+            WHERE id <> ?
+            AND (name ILIKE ? 
+            OR surname ILIKE ? 
+            OR skills ILIKE ?
+            OR bio ILIKE ?) 
+            ORDER BY distance
+            LIMIT 45
 
-            ""","%" + search + "%","%" + search + "%","%" + search + "%","%" + search + "%" )
+            """, session["latitude"], session["latitude"], session["longitude"], session["user_id"], pattern, pattern, pattern, pattern)
 
-            for person in dict_people:
-               
-                person_lat = float(person["latitude"])
-                person_long = float(person["longitude"])
-
-                # person distance in km relative to the person serching
-                distance = haversine(session["latitude"], session['longitude'] , person_lat, person_long)
-                person["distance"] = round(distance, 1)
 
             # return "posted" jobs query
 
-            dict_jobs = db.execute("""SELECT * FROM posts 
-            JOIN users
-            ON posts.owner_url_token = users.url_token 
-            LEFT JOIN applications
-            ON applications.post_token_key = posts.post_token
-            AND applications.applicant_id = ?  
-            WHERE applications_count < max_candidates
-            AND ( posts.content LIKE ? OR posts.title LIKE ?)
+            dict_jobs = db.execute("""
+               SELECT p.post_token, p.title, p.content, p.timestamp,
+         u.name, u.surname, u.url_token AS owner_token,
+       (a.applicant_id IS NOT NULL) AS interested,
+       ROUND(d.km::numeric, 0) AS distance_km
+     FROM posts p
+    JOIN users u ON u.url_token = p.owner_url_token
+    CROSS JOIN LATERAL (
+    SELECT 6371.0 * 2.0 * ASIN(SQRT(LEAST(1.0,
+        POWER(SIN(RADIANS(u.latitude - ?) / 2.0), 2)
+        + COS(RADIANS(?)) * COS(RADIANS(u.latitude))
+        * POWER(SIN(RADIANS(u.longitude - ?) / 2.0), 2)))) AS km
+) d
+LEFT JOIN applications a
+       ON a.post_token_key = p.post_token AND a.applicant_id = ?
+WHERE d.km < p.max_km
+  AND p.applications_count < p.max_candidates
+  AND p.owner_url_token <> ?
+  AND (p.title ILIKE ? OR p.content ILIKE ?)
+ORDER BY p.timestamp DESC
+LIMIT 30
+""", session["latitude"], session["latitude"], session["longitude"],
+     session["user_id"], session["url_token"], pattern, pattern)
 
-            ORDER BY posts.timestamp DESC""", 
-            session["user_id"], "%" + search + "%", "%" + search + "%")
-
-            # sort people by distance 
-            dict_people = sorted(dict_people, key = lambda person:person["distance"])
 
             s_type = request.form.get("type", "all")
 
@@ -351,9 +362,9 @@ def search():
                 results = all_items
             # ensure results exist else return message   
             if (results):
-                return render_template("search.html", people = results, query = search)
+                return render_template("search.html", people = results, term = search)
             else:
-                return render_template("search.html", query = search, message = "No results found")
+                return render_template("search.html", term = search, message = "No results found")
 
     return render_template("/search.html", message  = "Search Something")
 
