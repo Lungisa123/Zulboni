@@ -89,7 +89,7 @@
       </a>
       <div class="z-person-body">
         <h2 class="z-name">{{ user.name }} {{ user.surname }}</h2>
-        {% if user.Skills %}<p class="z-skills">{{ user.skills }}</p>{% endif %}
+        {% if user.skills %}<p class="z-skills">{{ user.skills }}</p>{% endif %}
         <p class="z-meta">{{ user.distance }} km away</p>
       </div>
       <form action="/send/{{ user.url_token }}" method="get" class="z-person-action">
@@ -112,7 +112,6 @@
       <h2 class="z-job-title">{{ user.title }}</h2>
       <p class="z-job-text">{{ user.content }}</p>
       <form action="/apply" method="post">
-        <!--<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">-->
         <input name="post_id" type="hidden" value="{{ user.post_token }}">
         {% if user.interested  %}
         <button type="submit" class="z-btn z-btn-quiet">Not interested</button>
