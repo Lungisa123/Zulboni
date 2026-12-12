@@ -291,11 +291,11 @@ def like(term):
 @login_required
 @limiter.limit("30 per minute")
 def search():
-    if request.method == "POST":
-        #users
-        term =( request.form.get("search") or "").strip()[:50]
-        if len(term) < 2:
-            return render_template("search.html", message="Type at least 2 characters")
+    form = searc_h()
+
+    if form.validate_on_submit():
+        # get query
+        term = form.query.data
         pattern = like(term)
 
 
@@ -362,11 +362,14 @@ LIMIT 30
                 results = all_items
             # ensure results exist else return message   
             if (results):
-                return render_template("search.html", people = results, term = search)
+                return render_template("search.html", people = results, term = term)
             else:
-                return render_template("search.html", term = search, message = "No results found")
+                return render_template("search.html", term = term, message = "No results found")
+    if request.method == "POST":
+        messages = [e for errs in form.errors.values() for e in errs]
+        return render_template("search.html", form=form, message=" ".join(messages))
 
-    return render_template("/search.html", message  = "Search Something")
+    return render_template("/search.html", form = form, message  = "Search Something")
 
 # open connection for logged in user   
 @socketio.on("connect")

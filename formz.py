@@ -44,3 +44,7 @@ class edit_profile(FlaskForm):
     my_skills = StringField()
 
 
+class searc_h(FlaskForm):
+    query = StringField(validators = [DataRequired(), Length(min = 2, max = 50)] ,filters=[lambda v: v.strip() if v else v])
+
+
